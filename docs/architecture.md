@@ -100,6 +100,18 @@ graph LR
 - **Niente test di screenshot in CI** (decisione del proprietario): gli errori si evitano con i componenti comuni e il controllo statico.
 - **Ogni PR che tocca il layout** dice cosa controllare sul telefono, anche con testo grande e in italiano.
 
+## Screenshot (verifica visiva senza telefono)
+- Robolectric (MIT) + Roborazzi (Apache 2.0), solo nei test: `app/src/test/java/com/gabrielepiccione/onda/screens/`.
+  `ScreenshotKit.shoot(rule, nome, variante) { … }` disegna dentro `OndaTheme` su uno sfondo di prova con il velo della home;
+  le varianti (`ScreenshotKit.VARIANTS`) sono tema scuro, carattere 1,3, tema chiaro su sfondo chiaro, tema scuro su sfondo chiaro.
+- Robolectric lavora offline: il jar di Android 15 lo scarica Gradle (`robolectricJars`), i test usano `@Config(sdk = [35])`
+  e `application = Application::class` (quella di Onda avvia WorkManager).
+- In CI: artefatto `screenshots`. Scaricarlo:
+  `gh api repos/gabrielepicc/onda-launcher/actions/runs/<run>/artifacts` → `gh api …/actions/artifacts/<id>/zip > s.zip`.
+- In locale (facoltativo): Android SDK con `sdkmanager "platforms;android-35" "build-tools;35.0.0"`, `local.properties` con `sdk.dir`,
+  poi `./gradlew recordRoborazziDebug --tests "*ScreensTest*"`; immagini in `app/build/outputs/roborazzi/`.
+- Ogni nuova schermata o componente importante: aggiungere un test in `screens/` (nomi delle immagini in italiano).
+
 ## Material 3
 Raggi solo dalla scala (4, 8, 12, 16, 20, 28, 32, 48, pieno), testi dai ruoli di `MaterialTheme.typography` (mai `fontSize` a mano, tranne orologio e alfabeto),
 bersagli di tocco di almeno 48dp, durate dai token. Regole e differenze volute in `docs/material-audit.md`.

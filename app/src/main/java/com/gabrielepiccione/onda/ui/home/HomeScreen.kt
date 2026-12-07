@@ -846,7 +846,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
 
     val dimColor = if (colors.dark) Color.Black else Color.White
     // Velo scelto dall'utente, alzato da solo quando lo sfondo ha lo stesso tono del testo
-    val homeDim = ReadabilityVeil.homeAlpha(settings.wallpaperDim, rememberWallpaperLuminance(), colors.dark)
+    val homeDim = ReadabilityVeil.homeAlpha(settings.wallpaperDim, LocalWallpaperLuminance.current, colors.dark)
     Box(Modifier.fillMaxSize()) {
         if (settings.showReturnTimes) {
             val returnTimes by vm.returnTimes.collectAsStateWithLifecycle()

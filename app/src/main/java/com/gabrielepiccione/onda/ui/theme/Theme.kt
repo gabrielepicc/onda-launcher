@@ -3,6 +3,7 @@
 package com.gabrielepiccione.onda.ui.theme
 
 import com.gabrielepiccione.onda.data.HomeDensity
+import com.gabrielepiccione.onda.util.ReadabilityVeil
 import com.gabrielepiccione.onda.util.LocalOndaHaptics
 import com.gabrielepiccione.onda.util.rememberOndaHaptics
 import com.gabrielepiccione.onda.ui.components.*
@@ -93,6 +94,9 @@ data class ListStyle(
 )
 val LocalListStyle = staticCompositionLocalOf { ListStyle() }
 
+/** Luminosità dello sfondo (0 nero, 1 bianco), null se non si conosce. */
+val LocalWallpaperLuminance = staticCompositionLocalOf<Float?> { null }
+
 /** Quanto sono fitte le righe dei preferiti in home. */
 val LocalHomeDensity = staticCompositionLocalOf { HomeDensity.NORMAL }
 
@@ -141,7 +145,12 @@ private fun colorsFrom(scheme: ColorScheme, dark: Boolean) = OndaColors(
 )
 
 @Composable
-fun OndaTheme(settings: Settings, content: @Composable () -> Unit) {
+fun OndaTheme(
+    settings: Settings,
+    /** Luminosità dello sfondo (0 nero, 1 bianco); i test la passano per simulare sfondi chiari e scuri. */
+    wallpaperLuminance: Float? = rememberWallpaperLuminance(),
+    content: @Composable () -> Unit,
+) {
     val dark = when (settings.themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
@@ -170,9 +179,16 @@ fun OndaTheme(settings: Settings, content: @Composable () -> Unit) {
             if (settings.textColor == 0L) c
             else Color(settings.textColor).let { t -> c.copy(onWallpaper = t, onWallpaperMuted = t.copy(alpha = 0.7f)) }
         },
-        LocalTextShadow provides if (settings.textShadow) {
-            androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = if (dark) 0.55f else 0.35f), androidx.compose.ui.geometry.Offset(0f, 2f), 8f)
+        // Ombra scelta a mano, oppure accesa da sola quando lo sfondo ha lo stesso tono del testo.
+        // Fa da contrasto al testo: scura sotto il testo chiaro, chiara sotto quello scuro.
+        LocalTextShadow provides if (settings.textShadow || ReadabilityVeil.needsShadow(wallpaperLuminance, dark)) {
+            androidx.compose.ui.graphics.Shadow(
+                (if (dark) Color.Black else Color.White).copy(alpha = if (dark) 0.55f else 0.6f),
+                androidx.compose.ui.geometry.Offset(0f, 2f),
+                8f,
+            )
         } else null,
+        LocalWallpaperLuminance provides wallpaperLuminance,
         LocalListFont provides rememberFileFont(settings.customFontList),
         LocalListStyle provides ListStyle(settings.listAlign, settings.listFontWeight, settings.listLetterSpacing),
         LocalClockFont provides rememberFileFont(settings.customFontClock),

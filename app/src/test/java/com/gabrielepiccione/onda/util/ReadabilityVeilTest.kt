@@ -38,4 +38,12 @@ class ReadabilityVeilTest {
         assertEquals(ReadabilityVeil.HOME_AUTO_MAX, ReadabilityVeil.homeAlpha(0f, 1f, darkVeil = true), 0.001f)
         assertTrue(ReadabilityVeil.homeAlpha(0f, 0.8f, darkVeil = true) in 0.01f..ReadabilityVeil.HOME_AUTO_MAX)
     }
+
+    @Test
+    fun `ombra automatica solo quando lo sfondo somiglia al testo`() {
+        assertTrue(ReadabilityVeil.needsShadow(0.9f, darkVeil = true))
+        assertTrue(!ReadabilityVeil.needsShadow(0.2f, darkVeil = true))
+        assertTrue(ReadabilityVeil.needsShadow(0.1f, darkVeil = false))
+        assertTrue(!ReadabilityVeil.needsShadow(null, darkVeil = true))
+    }
 }
