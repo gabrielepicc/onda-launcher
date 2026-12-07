@@ -75,4 +75,15 @@ class AlphabetLayoutTest {
     fun emptyAlphabetSelectsNothing() {
         assertEquals(-1, AlphabetLayout.indexAt(10f, 2000f, 0, 50f))
     }
+
+    @org.junit.Test
+    fun oppositeSideIsAFixedNarrowStripThatNeverReachesTheIcons() {
+        org.junit.Assert.assertTrue(AlphabetLayout.OPPOSITE_EDGE_DP < AlphabetLayout.ICON_START_DP)
+        // Senza lettere vale la larghezza chiesta, anche piccola
+        org.junit.Assert.assertEquals(AlphabetLayout.OPPOSITE_EDGE_DP, AlphabetLayout.hotWidthDp(AlphabetLayout.OPPOSITE_EDGE_DP, showLetters = false))
+        // Con le lettere almeno 36 dp; la zona regolabile resta quella del lato delle lettere
+        org.junit.Assert.assertEquals(36, AlphabetLayout.hotWidthDp(20, showLetters = true))
+        org.junit.Assert.assertEquals(56, AlphabetLayout.hotWidthDp(56, showLetters = true))
+        org.junit.Assert.assertEquals(28, AlphabetLayout.hotWidthDp(0, showLetters = false))
+    }
 }

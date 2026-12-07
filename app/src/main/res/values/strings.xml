@@ -1229,4 +1229,13 @@
     <string name="cal_probe_step">%1$s: %2$d rows</string>
     <string name="cal_probe_table">Events table: %1$d rows in total · nearest future event: %2$s</string>
     <string name="cal_probe_none">none</string>
+    <string name="folder_group_apps">Apps and shortcuts</string>
+    <string name="folder_group_behavior">Behavior</string>
+    <string name="folder_apps_empty">No apps in this folder yet.</string>
+    <string name="folder_add_apps">Add apps</string>
+    <string name="folder_add_apps_count">Add (%1$d)</string>
+    <string name="folder_add_shortcut">Add a shortcut</string>
+    <string name="folder_add_shortcut_sub">An action of an app, like «New message»</string>
+    <string name="folder_remove_entry">Remove %1$s from the folder</string>
+    <string name="folder_widget_of">Widget of %1$s</string>
 </resources>
