@@ -4,6 +4,7 @@
 
 package com.gabrielepiccione.onda.ui.home
 
+import com.gabrielepiccione.onda.data.RecentInstalls
 import androidx.compose.runtime.snapshotFlow
 import com.gabrielepiccione.onda.util.LocalNow
 import com.gabrielepiccione.onda.data.CalendarLogic
@@ -29,7 +30,6 @@ import com.gabrielepiccione.onda.OndaApp
 import com.gabrielepiccione.onda.data.WidgetVisibility
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import com.gabrielepiccione.onda.data.SearchRanking
 import com.gabrielepiccione.onda.data.WidgetCatalog
 import com.gabrielepiccione.onda.data.ContextProfile
 import com.gabrielepiccione.onda.data.ProfileSuggestion
@@ -282,13 +282,10 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     val settings = state.settings
     // Le scelte sul calendario (giorni, calendari spenti) si vedono subito, senza aspettare il prossimo rientro
     LaunchedEffect(settings.nextEventDays, settings.calendarsExcluded, settings.agendaDays, settings.allDayMode, status.calendarPermission) { vm.refreshCalendar() }
-    val searchHistory by vm.searchHistory.history.collectAsStateWithLifecycle()
-    // A ricerca vuota: «Cercate spesso», oppure le più usate se le cercate sono meno di due
-    val searchPick = remember(searchHistory, state.allApps, state.suggestions, settings.searchSuggestions, settings.protectedApps) {
-        SearchRanking.pick(
-            searchHistory, System.currentTimeMillis(), settings.searchSuggestions, state.allApps, state.suggestions,
-            settings.protectedApps.map { UsageReminders.packageOf(it) }.toSet(),
-        ) { it.packageName }
+    // A ricerca vuota, come su Niagara: le app installate di recente (o, senza date, le più usate)
+    val searchPick = remember(state.allApps, state.suggestions, settings.searchSuggestions, settings.protectedApps) {
+        val protectedPackages = settings.protectedApps.map { UsageReminders.packageOf(it) }.toSet()
+        RecentInstalls.forSearch(state.allApps, state.suggestions, settings.searchSuggestions, { it.packageName in protectedPackages }) { it.installedAt }
     }
     val colors = LocalOndaColors.current
     val context = LocalContext.current
@@ -1468,7 +1465,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
                 SearchPanel(
                     results = search,
                     suggestions = searchPick.first,
-                    suggestionsTitle = if (searchPick.second) R.string.search_frequent else R.string.search_most_used,
+                    suggestionsTitle = if (searchPick.second) R.string.search_recent_installs else R.string.search_most_used,
                     showIcons = settings.showIcons,
                     themedIcons = settings.themedIcons,
                     contactsPermission = status.contactsPermission,

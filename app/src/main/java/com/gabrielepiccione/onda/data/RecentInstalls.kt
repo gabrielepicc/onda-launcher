@@ -14,4 +14,14 @@ object RecentInstalls {
         items.filter { installedAt(it) > 0L }
             .sortedByDescending(installedAt)
             .take(limit)
+
+    /**
+     * Le app da proporre a ricerca vuota (come fa Niagara): le ultime installate, dalla più nuova, senza le escluse
+     * (protette con sblocco). Senza date d'installazione si ripiega sulle più usate, così l'elenco non è mai vuoto.
+     */
+    fun <T> forSearch(items: List<T>, mostUsed: List<T>, limit: Int, excluded: (T) -> Boolean, installedAt: (T) -> Long): Pair<List<T>, Boolean> {
+        if (limit <= 0) return emptyList<T>() to true
+        val recent = pick(items.filterNot(excluded), limit, installedAt)
+        return if (recent.isNotEmpty()) recent to true else mostUsed.filterNot(excluded).take(limit) to false
+    }
 }
