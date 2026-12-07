@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import com.gabrielepiccione.onda.data.AppInfo
 import com.gabrielepiccione.onda.data.MessageLine
@@ -22,6 +23,7 @@ import com.gabrielepiccione.onda.data.NotificationItem
 import com.gabrielepiccione.onda.data.Settings
 import com.gabrielepiccione.onda.data.ThemeMode
 import com.gabrielepiccione.onda.ui.theme.OndaTheme
+import com.gabrielepiccione.onda.util.ReadabilityVeil
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import org.robolectric.RuntimeEnvironment
@@ -53,8 +55,16 @@ object ScreenshotKit {
     fun shoot(rule: ComposeContentTestRule, name: String, variant: Variant, settings: Settings = Settings(), content: @Composable () -> Unit) {
         RuntimeEnvironment.setFontScale(variant.fontScale)
         rule.setContent {
-            OndaTheme(settings.copy(themeMode = if (variant.dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false)) {
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(variant.wallpaper.colors))) { content() }
+            val luminance = variant.wallpaper.colors.map { it.luminance() }.average().toFloat()
+            OndaTheme(settings.copy(themeMode = if (variant.dark) ThemeMode.DARK else ThemeMode.LIGHT, dynamicColor = false), wallpaperLuminance = luminance) {
+                // Come in home: lo sfondo e sopra il velo regolato sulla sua luminosità
+                val veil = ReadabilityVeil.homeAlpha(settings.wallpaperDim, luminance, variant.dark)
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Brush.verticalGradient(variant.wallpaper.colors))
+                        .background((if (variant.dark) Color.Black else Color.White).copy(alpha = veil)),
+                ) { content() }
             }
         }
         rule.waitForIdle()

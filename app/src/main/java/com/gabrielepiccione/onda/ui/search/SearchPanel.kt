@@ -119,7 +119,7 @@ internal fun SearchPanel(
     } else {
         emptyList()
     }
-    val wallpaperLuminance = rememberWallpaperLuminance()
+    val wallpaperLuminance = LocalWallpaperLuminance.current
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) {

@@ -15,7 +15,7 @@ object ReadabilityVeil {
     const val SEARCH_UNKNOWN = 0.6f
 
     /** Velo massimo che la home aggiunge da sola sopra quello scelto dall'utente. */
-    const val HOME_AUTO_MAX = 0.3f
+    const val HOME_AUTO_MAX = 0.45f
 
     /** Sotto questa somiglianza la home non aggiunge velo: il testo si legge già con l'ombra. */
     private const val HOME_THRESHOLD = 0.55f
@@ -38,4 +38,7 @@ object ReadabilityVeil {
         val excess = (clash(luminance, darkVeil) - HOME_THRESHOLD) / (1f - HOME_THRESHOLD)
         return maxOf(userDim, excess.coerceIn(0f, 1f) * HOME_AUTO_MAX)
     }
+
+    /** Ombra automatica sotto il testo: serve quando lo sfondo somiglia al testo più della soglia della home. */
+    fun needsShadow(luminance: Float?, darkVeil: Boolean): Boolean = luminance != null && clash(luminance, darkVeil) > HOME_THRESHOLD
 }

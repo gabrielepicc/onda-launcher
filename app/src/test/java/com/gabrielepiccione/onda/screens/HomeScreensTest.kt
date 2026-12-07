@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Gabriele Piccione
 package com.gabrielepiccione.onda.screens
 
+import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -24,7 +25,8 @@ import org.robolectric.annotation.GraphicsMode
 /** Screenshot di home e popup in ogni variante (tema, carattere 1,3, sfondo chiaro). */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w393dp-h852dp-xxhdpi")
+// Application vuota: quella di Onda avvia il backup con WorkManager, che nei test non c'è
+@Config(sdk = [35], qualifiers = "it-w393dp-h852dp-xxhdpi", application = Application::class)
 class HomeScreensTest(private val variant: ScreenshotKit.Variant) {
     @get:Rule val rule = createComposeRule()
 
