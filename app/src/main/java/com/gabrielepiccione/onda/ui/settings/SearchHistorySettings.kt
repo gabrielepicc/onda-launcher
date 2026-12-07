@@ -29,6 +29,6 @@ internal fun SearchHistorySettings(settings: Settings, onEdit: ((Settings) -> Se
             step = 1f,
         ) { v -> onEdit { it.copy(searchSuggestions = v.toInt()) } }
         Text(stringResource(R.string.search_suggestions_sub), color = LocalOndaColors.current.onWallpaperMuted, style = MaterialTheme.typography.bodyMedium)
-        DestructiveRow(Icons.Filled.DeleteSweep, stringResource(R.string.search_history_clear), stringResource(R.string.search_history_clear_confirm), onClear)
+        DestructiveRow(Icons.Filled.DeleteSweep, stringResource(R.string.search_history_clear), stringResource(R.string.search_history_clear_confirm), onConfirm = onClear)
     }
 }
