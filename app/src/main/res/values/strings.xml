@@ -12,7 +12,7 @@
     <string name="move_down">Move down</string>
     <string name="folder_add_widget">Add widget to folder</string>
     <string name="widget">Widget</string>
-    <string name="folder_delete">Delete folder (apps stay on home)</string>
+    <string name="folder_delete">Delete folder</string>
     <string name="folder_rename">Rename folder</string>
     <string name="move_to_folder">Move to folder</string>
     <string name="folder_new_ellipsis">+ New folder…</string>
@@ -1060,7 +1060,7 @@
         <item quantity="other">%d notifications</item>
     </plurals>
     <string name="search_most_used">Used often</string>
-    <string name="search_prefix_tip">= to calculate · @ for contacts · / for settings</string>
+    <string name="search_prefix_tip">= calculate · @ contacts · / settings</string>
     <string name="search_suggestions_title">Suggestions</string>
     <string name="search_suggestions">Suggestions in search</string>
     <string name="search_suggestions_none">None</string>
@@ -1242,4 +1242,6 @@
     <string name="folder_add_shortcut_sub">An action of an app, like «New message»</string>
     <string name="folder_remove_entry">Remove %1$s from the folder</string>
     <string name="folder_widget_of">Widget of %1$s</string>
+    <string name="folder_delete_sub">The apps stay on the home</string>
+    <string name="delete">Delete</string>
 </resources>

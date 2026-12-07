@@ -45,7 +45,8 @@ fun ActionBarScaffold(
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         bottomBar = {
             Surface(color = scheme.surfaceContainer) {
-                Column(Modifier.navigationBarsPadding().imePadding()) {
+                // La tastiera restringe già la finestra (FullScreenDialog): niente imePadding, che la conterebbe due volte
+                Column(Modifier.navigationBarsPadding()) {
                     HorizontalDivider(color = scheme.outlineVariant)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

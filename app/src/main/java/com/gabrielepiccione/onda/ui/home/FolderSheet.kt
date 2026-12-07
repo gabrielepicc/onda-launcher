@@ -189,7 +189,13 @@ fun FolderSheet(
                 }
             }
         }
-        DestructiveRow(Icons.Filled.Delete, stringResource(R.string.folder_delete), stringResource(R.string.folder_delete_confirm, folder.name)) {
+        DestructiveRow(
+            Icons.Filled.Delete,
+            stringResource(R.string.folder_delete),
+            stringResource(R.string.folder_delete_confirm, folder.name),
+            supporting = stringResource(R.string.folder_delete_sub),
+            confirmLabel = stringResource(R.string.delete),
+        ) {
             onDelete(); onDismiss()
         }
     }

@@ -146,7 +146,8 @@ fun SwitchRow(
         title = title,
         supporting = supporting,
         icon = icon,
-        modifier = modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        // Il riflesso del tocco segue gli angoli della riga, non esce dalla scheda
+        modifier = modifier.clip(LocalOndaTokens.current.shapes.medium).toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
         trailing = { Switch(checked = checked, onCheckedChange = null) },
     )
 }
@@ -221,22 +222,29 @@ fun <T> ChoiceRow(
     }
 }
 
-/** Voce che porta altrove: icona in cerchio tonale, titolo su una riga, testo di supporto, freccia. */
+/** Voce che porta altrove: icona in cerchio tonale, titolo intero (va a capo, mai troncato), testo di supporto, freccia. */
 @Composable
 fun ActionRow(icon: ImageVector, title: String, supporting: String? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
     RowBase(
         title = title,
         supporting = supporting,
         icon = icon,
-        singleLineTitle = true,
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier.clip(LocalOndaTokens.current.shapes.medium).clickable(onClick = onClick),
         trailing = { Icon(Icons.Filled.KeyboardArrowRight, null, tint = LocalOndaColors.current.onWallpaperMuted) },
     )
 }
 
 /** Azione pericolosa (Elimina, Disinstalla): nel colore d'errore, chiede sempre conferma. */
 @Composable
-fun DestructiveRow(icon: ImageVector, title: String, confirmText: String, onConfirm: () -> Unit) {
+fun DestructiveRow(
+    icon: ImageVector,
+    title: String,
+    confirmText: String,
+    supporting: String? = null,
+    /** Etichetta breve del pulsante di conferma (es. «Elimina»); di base il titolo. */
+    confirmLabel: String = title,
+    onConfirm: () -> Unit,
+) {
     var asking by remember { mutableStateOf(false) }
     val error = MaterialTheme.colorScheme.error
     Row(
@@ -250,7 +258,10 @@ fun DestructiveRow(icon: ImageVector, title: String, confirmText: String, onConf
     ) {
         Icon(icon, null, tint = error, modifier = Modifier.padding(horizontal = 8.dp).size(24.dp))
         Spacer(Modifier.width(16.dp))
-        Text(title, color = error, style = MaterialTheme.typography.bodyLarge)
+        Column(Modifier.weight(1f)) {
+            Text(title, color = error, style = MaterialTheme.typography.bodyLarge)
+            if (supporting != null) Text(supporting, color = LocalOndaColors.current.onWallpaperMuted, style = MaterialTheme.typography.bodyMedium)
+        }
     }
     if (asking) {
         AlertDialog(
@@ -258,7 +269,7 @@ fun DestructiveRow(icon: ImageVector, title: String, confirmText: String, onConf
             title = { Text(title) },
             text = { Text(confirmText) },
             confirmButton = {
-                TextButton(onClick = { asking = false; onConfirm() }) { Text(title, color = error) }
+                TextButton(onClick = { asking = false; onConfirm() }) { Text(confirmLabel, color = error) }
             },
             dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
         )

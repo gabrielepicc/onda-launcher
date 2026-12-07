@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Gabriele Piccione
 package com.gabrielepiccione.onda.ui.settings
 
+import com.gabrielepiccione.onda.ui.components.FullScreenDialog
 import com.gabrielepiccione.onda.data.HomeBlocks
 import com.gabrielepiccione.onda.ui.components.OndaTextField
 import androidx.compose.runtime.setValue
@@ -11,8 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import com.gabrielepiccione.onda.ui.components.TonalIcon
 import com.gabrielepiccione.onda.ui.components.actionIcon
 import com.gabrielepiccione.onda.data.AutomationOverrides
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.Dialog
 import com.gabrielepiccione.onda.ui.components.ActionBarScaffold
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.IconButton
@@ -199,7 +198,7 @@ private fun AutomationEditor(
     val locale = Locale.getDefault()
     val profileName: (String) -> String? = { id -> settings.contextProfiles.firstOrNull { it.id == id }?.name }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    FullScreenDialog(onDismiss = onDismiss) {
         ActionBarScaffold(
             bottomBar = {
                 // Elimina a sinistra (colore d'errore), Annulla e Salva a destra: testi sempre interi

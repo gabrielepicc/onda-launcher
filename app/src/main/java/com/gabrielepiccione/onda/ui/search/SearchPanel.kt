@@ -370,7 +370,8 @@ private fun SimpleRow(icon: @Composable () -> Unit, label: String, muted: Boolea
 }
 
 /** Velatura sopra lo sfondo durante la ricerca (si somma a quella generale della home). */
-private const val SEARCH_TINT = 0.28f
+/** Velo sotto la ricerca: abbastanza da tenere il testo leggibile (≥ 4,5:1) anche su sfondi chiari e molto dettagliati. */
+private const val SEARCH_TINT = 0.6f
 
 private fun spotifyTypeLabel(type: SpotifyType): Int = when (type) {
     SpotifyType.PLAYLIST -> R.string.media_playlist

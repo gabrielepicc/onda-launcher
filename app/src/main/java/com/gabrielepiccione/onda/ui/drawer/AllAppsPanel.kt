@@ -16,7 +16,6 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,7 +29,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lock
@@ -156,10 +154,11 @@ fun AllAppsPanel(
                     label = "header",
                 )
                 // Intestazione di lettera come i sottotitoli delle liste di Material 3
+                // con l'ombra del testo della home: leggibile anche sopra uno sfondo chiaro
                 Text(
                     text = section.letter,
                     color = color,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge.copy(shadow = LocalTextShadow.current),
                     modifier = Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp),
                 )
             }
@@ -285,7 +284,8 @@ private fun ContactListRow(contact: ContactHit, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .heightIn(min = 56.dp)
+            .clip(LocalOndaTokens.current.shapes.medium)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
@@ -298,6 +298,7 @@ private fun ContactListRow(contact: ContactHit, onClick: () -> Unit) {
             }
         }
         Spacer(Modifier.width(14.dp))
-        Text(contact.name, color = colors.onWallpaper, style = MaterialTheme.typography.bodyLarge)
+        // Stesso stile delle righe delle app: l'elenco ha un solo ritmo
+        Text(contact.name, color = colors.onWallpaper, style = MaterialTheme.typography.titleMedium.copy(shadow = LocalTextShadow.current))
     }
 }
