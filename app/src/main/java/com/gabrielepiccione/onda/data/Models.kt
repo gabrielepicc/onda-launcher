@@ -29,6 +29,8 @@ data class RawApp(
     val isPrivate: Boolean = false,
     /** Momento della prima installazione (ms), per "Installate di recente". */
     val installedAt: Long = 0L,
+    /** Profilo di lavoro in pausa: l'app si mostra in grigio e il tocco chiede di riattivare il profilo. */
+    val isPaused: Boolean = false,
 )
 
 /** App pronta per la UI, con nome personalizzato applicato. */
@@ -51,6 +53,8 @@ data class AppInfo(
     val hasCustomIcon: Boolean = false,
     val isPrivate: Boolean = false,
     val installedAt: Long = 0L,
+    /** Profilo di lavoro in pausa (vedi [RawApp.isPaused]). */
+    val isPaused: Boolean = false,
 ) {
     val packageName: String get() = component.packageName
 }

@@ -1256,4 +1256,5 @@
     <string name="hidden_in_search">Find hidden apps by searching</string>
     <string name="hidden_in_search_sub">Typing their name in the search still shows them</string>
     <string name="hidden_in_search_protected">Protected hidden apps never appear in the search</string>
+    <string name="work_paused">Work · paused</string>
 </resources>

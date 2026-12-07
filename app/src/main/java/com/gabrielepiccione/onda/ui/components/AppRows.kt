@@ -37,6 +37,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -409,14 +410,16 @@ fun AppListRow(
                 )
                 .padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
+            // Profilo di lavoro in pausa: icona e nome attenuati
+            val pausedAlpha = if (app.isPaused) PAUSED_ALPHA else 1f
             if (showIcon) {
-                AppIcon(app, 36.dp, themedIcons)
+                Box(Modifier.alpha(pausedAlpha)) { AppIcon(app, 36.dp, themedIcons) }
                 Spacer(Modifier.width(16.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text(
                     app.label,
-                    color = colors.onWallpaper,
+                    color = colors.onWallpaper.copy(alpha = colors.onWallpaper.alpha * pausedAlpha),
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -433,7 +436,7 @@ fun AppListRow(
             }
             if (app.isWorkProfile) {
                 Text(
-                    stringResource(R.string.work),
+                    stringResource(if (app.isPaused) R.string.work_paused else R.string.work),
                     color = colors.onAccentContainer,
                     style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier
@@ -451,6 +454,9 @@ fun AppListRow(
 }
 
 /** Nome delle app nei preferiti: grande da solo, più piccolo con l'anteprima di una notifica sotto. */
+/** Opacità delle app del profilo di lavoro in pausa. */
+private const val PAUSED_ALPHA = 0.4f
+
 private const val NAME_SP = 24f
 private const val NAME_SP_WITH_NOTIFICATION = 16f
 private const val NAME_LINE_HEIGHT = 1.25f

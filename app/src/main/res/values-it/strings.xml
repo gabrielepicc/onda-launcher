@@ -1256,4 +1256,5 @@
     <string name="hidden_in_search">Trova le app nascoste cercandole</string>
     <string name="hidden_in_search_sub">Scrivendo il nome nella ricerca compaiono lo stesso</string>
     <string name="hidden_in_search_protected">Le app nascoste protette non compaiono mai nella ricerca</string>
+    <string name="work_paused">Lavoro · in pausa</string>
 </resources>

@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.gabrielepiccione.onda.data.HomeDensity
 import com.gabrielepiccione.onda.data.Settings
 import com.gabrielepiccione.onda.data.WidgetManager
+import com.gabrielepiccione.onda.ui.components.AppListRow
 import com.gabrielepiccione.onda.ui.components.FavoriteRow
 import com.gabrielepiccione.onda.ui.sheets.AppQuickPopup
 import org.junit.Rule
@@ -67,6 +68,20 @@ class HomeScreensTest(private val variant: ScreenshotKit.Variant) {
             onMoreOptions = {},
             onDismiss = {},
         )
+    }
+
+    @Test
+    fun elencoConLavoroInPausa() = ScreenshotKit.shoot(rule, "elenco_lavoro_in_pausa", variant) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 48.dp)) {
+            listOf(
+                ScreenshotKit.app("Gmail", 0xFFEA4335.toInt()),
+                ScreenshotKit.app("Gmail", 0xFFEA4335.toInt()).copy(isWorkProfile = true),
+                ScreenshotKit.app("Teams", 0xFF5B5FC7.toInt()).copy(isWorkProfile = true, isPaused = true),
+                ScreenshotKit.app("Outlook", 0xFF0078D4.toInt()).copy(isWorkProfile = true, isPaused = true),
+            ).forEach { app ->
+                AppListRow(app = app, hasNotification = false, showIcon = true, themedIcons = false, onClick = {}, onLongClick = {})
+            }
+        }
     }
 
     @Test fun preferitiNormale() = favorites(HomeDensity.NORMAL)
