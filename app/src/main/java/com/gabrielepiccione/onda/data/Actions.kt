@@ -41,7 +41,7 @@ object Actions {
             GestureAction.SCREENSHOT,
             GestureAction.RECENTS,
         ),
-        ActionGroup.APPS to listOf(GestureAction.OPEN_APP, GestureAction.BLOCK_APP, GestureAction.UNBLOCK_APP),
+        ActionGroup.APPS to listOf(GestureAction.OPEN_APP, GestureAction.BLOCK_APP, GestureAction.UNBLOCK_APP, GestureAction.HIDE_APP_NOTIFICATIONS),
         ActionGroup.SHORTCUTS to listOf(GestureAction.OPEN_SHORTCUT),
     )
 
@@ -58,10 +58,10 @@ object Actions {
     /** Azioni che hanno senso solo dentro un'automazione (bloccare e sbloccare un'app). */
     fun isAutomationOnly(action: GestureAction): Boolean =
         action == GestureAction.BLOCK_APP || action == GestureAction.UNBLOCK_APP || action == GestureAction.LAUNCHER_SET ||
-            action == GestureAction.WIDGET_SHOW || action == GestureAction.WIDGET_HIDE
+            action == GestureAction.WIDGET_SHOW || action == GestureAction.WIDGET_HIDE || action == GestureAction.HIDE_APP_NOTIFICATIONS
 
     fun argOf(action: GestureAction): ActionArg = when (action) {
-        GestureAction.OPEN_APP, GestureAction.BLOCK_APP, GestureAction.UNBLOCK_APP -> ActionArg.APP
+        GestureAction.OPEN_APP, GestureAction.BLOCK_APP, GestureAction.UNBLOCK_APP, GestureAction.HIDE_APP_NOTIFICATIONS -> ActionArg.APP
         GestureAction.OPEN_SHORTCUT -> ActionArg.SHORTCUT
         GestureAction.LAUNCHER_SET -> ActionArg.LAUNCHER
         GestureAction.WIDGET_SHOW, GestureAction.WIDGET_HIDE -> ActionArg.WIDGET

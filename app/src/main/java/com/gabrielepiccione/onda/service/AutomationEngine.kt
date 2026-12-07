@@ -120,6 +120,11 @@ class AutomationEngine(private val app: OndaApp) {
                     val until = if (change.restore && a.trigger.isTimed) nextMidnight() else 0L
                     app.settings.edit { AutomationOverrides.start(it, a, change, System.currentTimeMillis(), until) }
                 }
+                GestureAction.HIDE_APP_NOTIFICATIONS -> if (choice.arg.isNotBlank()) {
+                    val change = AutomationOverrides.hideNotifications(choice.arg, a.trigger)
+                    val until = if (change.restore && a.trigger.isTimed) nextMidnight() else 0L
+                    app.settings.edit { AutomationOverrides.start(it, a, change, System.currentTimeMillis(), until) }
+                }
                 GestureAction.BLOCK_APP -> app.settings.edit { AppBlocks.block(it, choice.arg) }
                 GestureAction.UNBLOCK_APP -> app.settings.edit { AppBlocks.unblock(it, choice.arg) }
                 GestureAction.OPEN_SHORTCUT -> Actions.parseShortcut(choice.arg)?.let { (pkg, id) -> app.apps.startShortcutById(pkg, id) }

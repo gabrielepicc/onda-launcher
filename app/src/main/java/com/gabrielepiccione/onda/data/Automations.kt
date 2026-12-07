@@ -168,9 +168,19 @@ object Automations {
         AutomationTemplate(R.string.auto_tpl_sunset, R.string.auto_tpl_sunset_sub, AutomationTrigger.SUNSET),
         AutomationTemplate(R.string.auto_tpl_sunrise, R.string.auto_tpl_sunrise_sub, AutomationTrigger.SUNRISE, actions = listOf(GestureAction.SOUND_ON)),
         AutomationTemplate(R.string.auto_tpl_arrive_note, R.string.auto_tpl_arrive_note_sub, AutomationTrigger.HOME_ARRIVE, reminderRes = R.string.auto_tpl_arrive_note_text),
+        // Videocamere: a casa le notifiche di Ring si tolgono appena arrivano, uscendo tornano
+        AutomationTemplate(
+            R.string.auto_tpl_cameras_home,
+            R.string.auto_tpl_cameras_home_sub,
+            AutomationTrigger.HOME_ARRIVE,
+            encoded = listOf(Actions.encode(ActionChoice(GestureAction.HIDE_APP_NOTIFICATIONS, RING_PACKAGE))),
+        ),
     )
 
     private const val MINUTES_PER_DAY = 24 * 60
 
     private fun launcherAction(change: LauncherChange): String = Actions.encode(ActionChoice(GestureAction.LAUNCHER_SET, change.encode()))
 }
+
+/** Pacchetto dell'app Ring (videocamere e campanelli), per il modello «Videocamere silenziose a casa». */
+const val RING_PACKAGE = "com.ringapp"

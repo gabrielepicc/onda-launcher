@@ -1229,4 +1229,8 @@
     <string name="cal_probe_step">%1$s: %2$d righe</string>
     <string name="cal_probe_table">Tabella Events: %1$d righe in totale · evento futuro più vicino: %2$s</string>
     <string name="cal_probe_none">nessuno</string>
+    <string name="gesture_hide_app_notifications">Nascondi le notifiche di un\'app</string>
+    <string name="gesture_hide_app_notifications_desc">Toglie le notifiche dell\'app appena arrivano, finché vale la condizione (non può fermare un suono già partito)</string>
+    <string name="auto_tpl_cameras_home">Videocamere silenziose a casa</string>
+    <string name="auto_tpl_cameras_home_sub">A casa le notifiche di Ring spariscono appena arrivano; uscendo tornano. Per non sentire nessun suono imposta anche i canali di Ring come silenziosi o usa le modalità di Ring.</string>
 </resources>

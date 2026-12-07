@@ -94,6 +94,7 @@ private fun actionDescriptionRes(action: GestureAction): Int? = when (action) {
     GestureAction.BLOCK_APP -> R.string.gesture_block_app_desc
     GestureAction.WIDGET_SHOW -> R.string.gesture_widget_show_desc
     GestureAction.WIDGET_HIDE -> R.string.gesture_widget_hide_desc
+    GestureAction.HIDE_APP_NOTIFICATIONS -> R.string.gesture_hide_app_notifications_desc
     else -> null
 }
 
@@ -179,7 +180,7 @@ fun ActionPickerDialog(
                             }
                             // Impostazioni di Onda: una voce per impostazione, poi il valore
                             if (GestureAction.LAUNCHER_SET in list) {
-                                items(LauncherSetting.entries.filter { it != LauncherSetting.WIDGET && (it != LauncherSetting.PROFILE || profiles.isNotEmpty()) }, key = { "ls_" + it.name }) { setting ->
+                                items(LauncherSetting.entries.filter { it != LauncherSetting.WIDGET && it != LauncherSetting.HIDE_NOTIFICATIONS && (it != LauncherSetting.PROFILE || profiles.isNotEmpty()) }, key = { "ls_" + it.name }) { setting ->
                                     PickRow(stringResource(setting.labelRes), content = { TonalIcon(size = 36.dp, icon = launcherSettingIcon(setting)) }) {
                                         pendingSetting = setting
                                         step = ActionArg.LAUNCHER
@@ -310,8 +311,11 @@ fun actionSummary(
         stringResource(choice.action.labelRes) + (place?.let { " · " + stringResource(it.labelRes) } ?: "")
     }
     GestureAction.OPEN_APP -> allApps.firstOrNull { it.key == choice.arg }?.label ?: stringResource(choice.action.labelRes)
-    GestureAction.BLOCK_APP, GestureAction.UNBLOCK_APP ->
-        stringResource(choice.action.labelRes) + ": " + (allApps.firstOrNull { it.key == choice.arg }?.label ?: "…")
+    GestureAction.BLOCK_APP, GestureAction.UNBLOCK_APP, GestureAction.HIDE_APP_NOTIFICATIONS ->
+        stringResource(choice.action.labelRes) + ": " + (
+            allApps.firstOrNull { it.key == choice.arg }?.label
+                ?: allApps.firstOrNull { it.packageName == choice.arg.substringBefore('/') }?.label ?: "…"
+            )
     GestureAction.OPEN_SHORTCUT -> {
         val pkg = Actions.parseShortcut(choice.arg)?.first
         val app = allApps.firstOrNull { it.packageName == pkg }?.label
@@ -333,6 +337,7 @@ fun actionIcon(action: GestureAction): ImageVector = when (action) {
     GestureAction.UNBLOCK_APP -> Icons.Filled.LockOpen
     GestureAction.WIDGET_SHOW -> Icons.Filled.Widgets
     GestureAction.WIDGET_HIDE -> Icons.Filled.VisibilityOff
+    GestureAction.HIDE_APP_NOTIFICATIONS -> Icons.Filled.NotificationsOff
     GestureAction.FLASHLIGHT -> Icons.Filled.FlashOn
     GestureAction.SILENT, GestureAction.SILENT_ON -> Icons.Filled.NotificationsOff
     GestureAction.SOUND_ON -> Icons.Filled.Notifications
@@ -352,4 +357,5 @@ fun launcherSettingIcon(setting: LauncherSetting): ImageVector = when (setting) 
     LauncherSetting.SHOW_MEDIA, LauncherSetting.MUSIC_BACKDROP -> Icons.Filled.FlashOn
     LauncherSetting.HAPTICS -> Icons.Filled.Notifications
     LauncherSetting.WIDGET -> Icons.Filled.Widgets
+    LauncherSetting.HIDE_NOTIFICATIONS -> Icons.Filled.NotificationsOff
 }
