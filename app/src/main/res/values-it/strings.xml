@@ -724,7 +724,7 @@
     <string name="prefix_settings">Impostazioni di sistema</string>
     <string name="prefix_play">Riproduci musica</string>
     <string name="prefix_spotify">Cerca in Spotify</string>
-    <string name="prefix_calc_example">es. =12*4</string>
+    <string name="prefix_calc_example">es. =2(3+4) · sqrt(16) · round(3,14159; 2) · 3&gt;2</string>
     <string name="prefix_contacts_example">es. @anna</string>
     <string name="prefix_settings_example">es. /wifi</string>
     <string name="prefix_play_example">es. p bohemian rhapsody</string>

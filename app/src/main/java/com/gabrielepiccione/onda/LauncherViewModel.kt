@@ -500,7 +500,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             calc = when (mode) {
                 SearchMode.ALL -> Calculator.evaluate(term)
                 // Con "=" anche un numero semplice è un risultato valido
-                SearchMode.CALC -> Calculator.evaluate(term) ?: term.trim().takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() || c == ',' || c == '.' } }
+                SearchMode.CALC -> Calculator.evaluate(term, calcMode = true) ?: term.trim().takeIf { it.isNotEmpty() && it.all { c -> c.isDigit() || c == ',' || c == '.' } }
                 else -> null
             },
             settingsHits = if (mode == SearchMode.SETTINGS) com.gabrielepiccione.onda.util.SettingsShortcuts.search(getApplication(), term) else emptyList(),
