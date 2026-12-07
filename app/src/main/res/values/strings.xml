@@ -1228,6 +1228,10 @@
     <string name="cal_probe_step">%1$s: %2$d rows</string>
     <string name="cal_probe_table">Events table: %1$d rows in total · nearest future event: %2$s</string>
     <string name="cal_probe_none">none</string>
+    <string name="gesture_hide_app_notifications">Hide an app\'s notifications</string>
+    <string name="gesture_hide_app_notifications_desc">Removes the app\'s notifications as soon as they arrive, while the condition lasts (it cannot stop a sound that already played)</string>
+    <string name="auto_tpl_cameras_home">Quiet cameras at home</string>
+    <string name="auto_tpl_cameras_home_sub">At home Ring notifications disappear as soon as they arrive; they come back when you leave. For no sound at all, also set the Ring channels to silent or use Ring\'s own modes.</string>
     <string name="search_recent_installs">Recently installed</string>
     <string name="folder_group_apps">Apps and shortcuts</string>
     <string name="folder_group_behavior">Behavior</string>

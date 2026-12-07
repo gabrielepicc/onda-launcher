@@ -137,6 +137,8 @@ enum class GestureAction(@StringRes val labelRes: Int) {
     LAUNCHER_SET(R.string.gesture_launcher_set),
     WIDGET_SHOW(R.string.gesture_widget_show),
     WIDGET_HIDE(R.string.gesture_widget_hide),
+    /** Toglie subito le notifiche di un'app finché vale la condizione (es. videocamere a casa). */
+    HIDE_APP_NOTIFICATIONS(R.string.gesture_hide_app_notifications),
 }
 
 /** Animazione con cui si aprono le app dal launcher. */
@@ -402,6 +404,11 @@ data class Settings(
     val nextEventDays: Int = 1,
     /** Calendari che l'utente ha spento in «Calendari da mostrare»; vuoto = tutti quelli disponibili. */
     val calendarsExcluded: Set<Long> = emptySet(),
+    /**
+     * Pacchetti le cui notifiche Onda toglie appena arrivano. Lo riempie solo lo strato delle sostituzioni delle
+     * automazioni («Nascondi le notifiche di un'app»): resta vuoto nelle impostazioni salvate.
+     */
+    val hiddenNotificationApps: Set<String> = emptySet(),
     /** Eventi di tutto il giorno: sempre, solo se non ci sono altri eventi, o mai. */
     val allDayMode: AllDayMode = AllDayMode.ALWAYS,
     /** Riepilogo delle notifiche come blocco della home. */

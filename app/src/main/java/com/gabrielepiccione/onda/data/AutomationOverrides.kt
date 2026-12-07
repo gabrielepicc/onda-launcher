@@ -24,6 +24,8 @@ enum class LauncherSetting(@StringRes val labelRes: Int) {
     HAPTICS(R.string.ls_haptics),
     /** Mostra o nasconde un widget («Mostra widget» / «Nascondi widget»): non compare fra le impostazioni da scegliere. */
     WIDGET(R.string.gesture_widget_show),
+    /** Nasconde le notifiche di un'app («Nascondi le notifiche di un'app»): valore = pacchetto. Non compare fra le impostazioni da scegliere. */
+    HIDE_NOTIFICATIONS(R.string.gesture_hide_app_notifications),
 }
 
 /** Un valore proposto per un'impostazione: etichetta e testo salvato. */
@@ -88,7 +90,7 @@ object AutomationOverrides {
         // Il profilo prende i valori dai profili dell'utente
         LauncherSetting.PROFILE -> listOf(LauncherPreset(R.string.ls_profile_auto, ""))
         // I widget si scelgono con «Mostra widget» / «Nascondi widget», non da un elenco di valori
-        LauncherSetting.WIDGET -> emptyList()
+        LauncherSetting.WIDGET, LauncherSetting.HIDE_NOTIFICATIONS -> emptyList()
         else -> listOf(LauncherPreset(R.string.ls_on, ON), LauncherPreset(R.string.ls_off, OFF))
     }
 
@@ -111,6 +113,7 @@ object AutomationOverrides {
         LauncherSetting.HAPTICS -> flag(s.haptics)
         // Nessun valore salvato da confrontare: la sostituzione cade solo a fine condizione o se l'automazione sparisce
         LauncherSetting.WIDGET -> ""
+        LauncherSetting.HIDE_NOTIFICATIONS -> ""
     }
 
     /** Le impostazioni con [setting] a [value]; un valore non valido lascia tutto com'è. */
@@ -133,6 +136,7 @@ object AutomationOverrides {
             )
             LauncherSetting.HAPTICS -> s.copy(haptics = on)
             LauncherSetting.WIDGET -> WidgetVisibility.apply(s, value)
+            LauncherSetting.HIDE_NOTIFICATIONS -> if (value.isBlank()) s else s.copy(hiddenNotificationApps = s.hiddenNotificationApps + value)
         }
     }
 
@@ -147,8 +151,19 @@ object AutomationOverrides {
     }
 
     /** Per i widget ogni widget è un bersaglio a sé; le altre impostazioni ne hanno uno solo. */
-    private fun sameTarget(value: String, change: LauncherChange): Boolean =
-        change.setting != LauncherSetting.WIDGET || WidgetVisibility.widgetOf(value) == WidgetVisibility.widgetOf(change.value)
+    private fun sameTarget(value: String, change: LauncherChange): Boolean = when (change.setting) {
+        LauncherSetting.WIDGET -> WidgetVisibility.widgetOf(value) == WidgetVisibility.widgetOf(change.value)
+        // Ogni app è un bersaglio a sé
+        LauncherSetting.HIDE_NOTIFICATIONS -> value == change.value
+        else -> true
+    }
+
+    /** La sostituzione per «Nascondi le notifiche di un'app» ([appArg] = chiave o pacchetto dell'app). */
+    fun hideNotifications(appArg: String, trigger: AutomationTrigger): LauncherChange =
+        LauncherChange(LauncherSetting.HIDE_NOTIFICATIONS, appArg.substringBefore('/'), defaultRestore(trigger))
+
+    /** Le notifiche di [packageName] vanno tolte appena arrivano (secondo le impostazioni in uso). */
+    fun hidesNotifications(effective: Settings, packageName: String): Boolean = packageName in effective.hiddenNotificationApps
 
     /**
      * La condizione del trigger vale ancora? null per gli orari e il sole, che non hanno una fine. Si legge dallo stato,

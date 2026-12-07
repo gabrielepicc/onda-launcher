@@ -4,6 +4,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Automazioni: «Nascondi le notifiche di un'app»**: finché vale la condizione (es. a casa) Onda toglie le notifiche dell'app appena arrivano e uscendo tornano normali; nuovo modello «Videocamere silenziose a casa» per Ring. Limite di Android: un suono già partito non si può fermare, quindi per il silenzio completo vanno resi silenziosi anche i canali di notifica di Ring (o usate le modalità di Ring). Serve l'accesso alle notifiche.
 - **Ricerca: installate di recente**: a campo vuoto la ricerca mostra le ultime app installate (dalla più nuova, senza le protette), come su Niagara, al posto di «Cercate spesso»; senza date d'installazione restano le più usate. Le app aperte spesso dalla ricerca vengono comunque prima tra i risultati mentre scrivi. Il cursore «Suggerimenti nella ricerca» decide quante mostrarne.
 - **Correzioni home e cartelle**:
   - Orologio con un widget accanto: data, batteria e meteo vanno a capo interi invece di finire una lettera per riga sopra il widget.
