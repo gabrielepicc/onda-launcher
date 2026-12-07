@@ -56,8 +56,10 @@ nomi, icone o grafica di Niagara.
   leggere la voce corrispondente; a lavoro finito, segnarla come fatta lì e in roadmap.
 
 ## Verifica
-Non c'è SDK Android in locale: la verifica è la CI di GitHub Actions (`.github/workflows/build-apk.yml`):
-`testDebugUnitTest`, `lintRelease`, `ktlintCheck`, `assembleRelease`. Gira su ogni push e su ogni PR.
+CI di GitHub Actions (`.github/workflows/build-apk.yml`): `recordRoborazziDebug` (test JVM + screenshot), `lintRelease`,
+`ktlintCheck`, `assembleRelease`. **Ogni modifica visiva si verifica da soli sugli screenshot** (artefatto `screenshots`, test in
+`app/src/test/.../screens/`, 4 varianti: scuro, carattere 1,3, sfondo chiaro): scaricarli e guardarli prima di chiedere al proprietario.
+SDK locale facoltativo (vedi `docs/architecture.md`, «Screenshot»).
 ```bash
 # stato dell'ultima run di un branch
 gh api "repos/gabrielepicc/onda-launcher/actions/runs?branch=<branch>&per_page=1" --jq '.workflow_runs[0] | "\(.id) \(.status) \(.conclusion)"'

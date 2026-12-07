@@ -8,6 +8,7 @@ import com.gabrielepiccione.onda.util.LocalNow
 import com.gabrielepiccione.onda.data.UiTime
 import com.gabrielepiccione.onda.data.AgeKind
 import com.gabrielepiccione.onda.ui.theme.LocalOndaTokens
+import com.gabrielepiccione.onda.ui.theme.LocalTextShadow
 import com.gabrielepiccione.onda.data.ConversationSummary
 import com.gabrielepiccione.onda.data.NotificationImages
 import com.gabrielepiccione.onda.ui.theme.LocalNotificationImages
@@ -297,6 +298,8 @@ fun NotificationPreview(
     summary: ConversationSummary? = null,
 ) {
     val colors = LocalOndaColors.current
+    // Ombra del tema (manuale o automatica su sfondi chiari): anche l'anteprima resta leggibile
+    val shadow = LocalTextShadow.current
     val shown = summary?.latest ?: item
     val title = when {
         summary == null -> item.replyTo.ifBlank { item.title }
@@ -317,7 +320,7 @@ fun NotificationPreview(
                     Text(
                         title,
                         color = colors.onWallpaper,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.copy(shadow = shadow),
                         maxLines = NotificationLayout.TITLE_MAX_LINES,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
@@ -325,7 +328,7 @@ fun NotificationPreview(
                     Text(
                         "  " + relativeTime(shown.postTime),
                         color = colors.onWallpaperMuted,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.copy(shadow = shadow),
                         maxLines = 1,
                     )
                     if (summary == null && extraCount > 0) {
@@ -345,7 +348,7 @@ fun NotificationPreview(
                     Text(
                         body,
                         color = colors.onWallpaperMuted,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyMedium.copy(shadow = shadow),
                         maxLines = if (summary != null) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
                     )
