@@ -137,21 +137,23 @@ class AppRepository(
 
     init {
         launcherApps.registerCallback(callback, Handler(Looper.getMainLooper()))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-            // Blocco e sblocco dello Spazio privato: le sue app compaiono o spariscono subito
-            val filter = android.content.IntentFilter().apply {
+        // Pausa e ripresa del profilo di lavoro e, da Android 15, blocco dello Spazio privato: l'elenco si aggiorna subito
+        val filter = android.content.IntentFilter().apply {
+            addAction(android.content.Intent.ACTION_MANAGED_PROFILE_AVAILABLE)
+            addAction(android.content.Intent.ACTION_MANAGED_PROFILE_UNAVAILABLE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 addAction(android.content.Intent.ACTION_PROFILE_AVAILABLE)
                 addAction(android.content.Intent.ACTION_PROFILE_UNAVAILABLE)
             }
-            androidx.core.content.ContextCompat.registerReceiver(
-                context,
-                object : android.content.BroadcastReceiver() {
-                    override fun onReceive(c: Context, intent: android.content.Intent) = reload()
-                },
-                filter,
-                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
-            )
         }
+        androidx.core.content.ContextCompat.registerReceiver(
+            context,
+            object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: Context, intent: android.content.Intent) = reload()
+            },
+            filter,
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         reload()
         scope.launch {
             settings.map { it.iconParams() }.distinctUntilChanged().drop(1).collect { reload() }
@@ -176,11 +178,14 @@ class AppRepository(
                     // Da bloccato nessuna app dello Spazio privato deve restare visibile o trovabile
                     if (locked) continue
                 }
+                val work = !isPrivate && user != myUser
+                // Profilo di lavoro in pausa: le app restano in elenco, in grigio
+                val paused = work && runCatching { userManager.isQuietModeEnabled(user) }.getOrDefault(false)
                 val activities = runCatching { launcherApps.getActivityList(null, user) }.getOrDefault(emptyList())
                 for (info in activities) {
                     if (info.componentName.packageName == context.packageName) continue
                     val app = runCatching { info.toRawApp(user, !isPrivate && user != myUser, pack) }.getOrNull() ?: continue
-                    result += app.copy(isPrivate = isPrivate)
+                    result += app.copy(isPrivate = isPrivate, isPaused = paused)
                 }
             }
             _privateSpace.value = privateSpace
@@ -290,6 +295,11 @@ class AppRepository(
     // --- Azioni ---
 
     fun launch(app: AppInfo, bounds: Rect? = null) {
+        // Profilo di lavoro in pausa: si chiede ad Android di riattivarlo (può chiedere il PIN del lavoro)
+        if (app.isPaused) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) runCatching { userManager.requestQuietModeEnabled(false, app.user) }
+            return
+        }
         runCatching { launcherApps.startMainActivity(app.component, app.user, bounds, openOptions()) }
     }
 

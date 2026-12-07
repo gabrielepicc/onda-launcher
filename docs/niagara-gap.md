@@ -31,7 +31,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 | 2.2 | **Velatura dietro l'elenco app** per leggere meglio sullo sfondo (niente sfocatura: Android non la permette sullo sfondo del launcher). | 🟡 c'è `wallpaperDim`; verificare che si applichi in modo diverso a home ed elenco | P3 |
 | 2.3 | **Fondo dell'elenco**: dopo la Z le **cartelle**, poi le voci del launcher **"Installate di recente"** e **"Impostazioni"**; un segno in fondo all'alfabeto ci porta direttamente. | ✅ 0.10 (tutte le cartelle, senza interruttore per singola cartella) | P1 |
 | 2.3b | **Stella in cima all'alfabeto** che riporta ai preferiti. | ✅ 0.10 | P2 |
-| 2.4 | **Profilo di lavoro**: badge a valigetta (✅ c'è) e, quando il profilo è in pausa, app **in grigio** e non avviabili; interruttore per riattivarlo. | 🟡 manca lo stato "in pausa" in grigio | P2 |
+| 2.4 | **Profilo di lavoro**: badge a valigetta (✅ c'è) e, quando il profilo è in pausa, app **in grigio** e non avviabili; interruttore per riattivarlo. | ✅ app del profilo in pausa in grigio con «Lavoro · in pausa»; il tocco chiede ad Android di riattivare il profilo | P2 |
 | 2.5 | Voce **"App nascoste"** in fondo all'elenco e opzione per **toglierle anche dalla ricerca**. | ✅ interruttore «Trova le app nascoste cercandole»; se sono protette dallo sblocco non compaiono mai | P2 |
 | 2.6 | **Due colonne nell'elenco app** su tablet e pieghevoli; alfabeto e lista più lontani dai bordi; icone scalate sull'altezza dello schermo. Interruttore "Layout a due colonne". | 🟡 c'è solo il contenuto centrato | P3 |
 
@@ -181,6 +181,6 @@ Specifiche in `docs/fase8.md`. Niagara ha già il player con la copertina; Onda 
 
 ## Ordine proposto
 1. **P1 rimasti**: 4.2 taratura dei gesti (si fa sul telefono) · 9.1 ricollegamento dei widget al ripristino. Il resto dei P1 è nella 0.10.
-2. **P2**: 1.3 pulsante flottante · 2.4 profilo di lavoro in pausa · 5.1 riepilogo vero · 7.3 compleanni · 8.1 · 8.4.
+2. **P2**: 1.3 pulsante flottante · 5.1 riepilogo vero · 7.3 compleanni · 8.1 · 8.4.
 3. **Bloccati**: i suggerimenti web (4.4), che richiedono INTERNET.
 4. **P3**: il resto.

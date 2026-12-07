@@ -244,6 +244,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 icon = r.icon,
                 mono = r.mono,
                 isWorkProfile = r.isWorkProfile,
+                isPaused = r.isPaused,
                 category = r.category,
                 color = r.color,
                 isFavorite = r.key in settings.favorites,
