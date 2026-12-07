@@ -48,7 +48,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 
 | # | Comportamento di Niagara | Onda oggi | Priorità |
 |---|---|---|---|
-| 4.1 | **Tasto Home sulla home = apre la ricerca** (quando lo swipe su è impostato sulla ricerca). | 🟡 `onHomePressed` esiste: verificare che apra la ricerca e non solo chiuda i pannelli | P2 |
+| 4.1 | **Tasto Home sulla home = apre la ricerca** (quando lo swipe su è impostato sulla ricerca). | ✅ Home premuto con la home in cima e nulla di aperto apre la ricerca (interruttore in Gesti) | P2 |
 | 4.2 | **Swipe lungo vs scorrimento veloce**: uno scorrimento rapido dei preferiti non apre la ricerca; serve uno swipe lungo. Per la tendina, tenere fermo il dito prima di scorrere evita di aprirla. | 🟡 da tarare sul telefono (soglie di distanza e velocità) | P1 |
 | 4.3 | **Calcolatrice completa**: `abs`, `log`, `log10`, `fact`, `round(n, cifre)`, `floor`, `ceiling`, `min`, `max`, `random`, `sin/cos/tan` (radianti), `asin/acos` (gradi), `rad`, `deg`, costanti `pi` ed `e`, moltiplicazione implicita `2(1+3)`, modulo `%` come resto, confronti (`>`, `<`, `==`, `!=`) e logica (`&&`, `||`, `!`). | ✅ tutte le funzioni e le costanti; virgola decimale, argomenti separati da «;» o «, »; vero/falso come 1/0 | P2 |
 | 4.4 | **Suggerimenti web mentre si scrive** con motori Brave, Bing, DuckDuckGo, Google, Kagi, Perplexity, Startpage. | 🟡 c'è la scelta del motore (senza suggerimenti, che richiedono INTERNET). Aggiungere Brave, Bing, Kagi, Perplexity all'elenco: è solo un URL | P2 (motori) / bloccato (suggerimenti) |
@@ -181,6 +181,6 @@ Specifiche in `docs/fase8.md`. Niagara ha già il player con la copertina; Onda 
 
 ## Ordine proposto
 1. **P1 rimasti**: 4.2 taratura dei gesti (si fa sul telefono) · 9.1 ricollegamento dei widget al ripristino. Il resto dei P1 è nella 0.10.
-2. **P2**: 1.3 pulsante flottante · 2.4 profilo di lavoro in pausa · 2.5 · 4.1 · 5.1 riepilogo vero · 7.3 compleanni · 8.1 · 8.4.
+2. **P2**: 1.3 pulsante flottante · 2.4 profilo di lavoro in pausa · 2.5 · 5.1 riepilogo vero · 7.3 compleanni · 8.1 · 8.4.
 3. **Bloccati**: i suggerimenti web (4.4), che richiedono INTERNET.
 4. **P3**: il resto.

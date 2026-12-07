@@ -547,11 +547,26 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
         breakerFor = null
         agendaOpen = false
     }
+    val homePressSettings by rememberUpdatedState(settings)
     LaunchedEffect(Unit) {
         vm.homePressed.collect {
-            if (overlay == Overlay.NONE && actionsFor == null && panelFor == null && quickFor == null) homeList.animateScrollToItem(0)
-            closeAll()
-            closeSheets()
+            val open = overlay != Overlay.NONE || actionsFor != null || panelFor != null || quickFor != null ||
+                folderSheet != null || homeMenu || widgetPicker || breakerFor != null || agendaOpen
+            val atTop = homeList.firstVisibleItemIndex == 0 && homeList.firstVisibleItemScrollOffset == 0
+            when (ReturnPolicy.homePress(open, atTop, homePressSettings.homeButtonSearch)) {
+                ReturnPolicy.HomePress.CLOSE -> {
+                    closeAll()
+                    closeSheets()
+                }
+                ReturnPolicy.HomePress.SCROLL_TOP -> {
+                    closeSheets()
+                    homeList.animateScrollToItem(0)
+                }
+                ReturnPolicy.HomePress.SEARCH -> {
+                    closeSheets()
+                    overlay = Overlay.SEARCH
+                }
+            }
         }
     }
     // Ritorno da un'app: il launcher era fermo, quindi si chiude e si sale in cima senza animazioni

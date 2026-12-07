@@ -1251,4 +1251,6 @@
     <string name="home_density_compact">Compact</string>
     <string name="dev_large_text">Test large text (1.3×)</string>
     <string name="dev_large_text_sub">Shows every screen with the system font scaled 1.3 times, to spot cut or overlapping text</string>
+    <string name="home_button_search">Home button opens search</string>
+    <string name="home_button_search_sub">When the home screen is already at the top and nothing is open, pressing Home again opens the search</string>
 </resources>
