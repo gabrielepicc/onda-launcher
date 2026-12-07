@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Gabriele Piccione
 package com.gabrielepiccione.onda.ui.theme
 
+import com.gabrielepiccione.onda.data.HomeDensity
 import com.gabrielepiccione.onda.util.LocalOndaHaptics
 import com.gabrielepiccione.onda.util.rememberOndaHaptics
 import com.gabrielepiccione.onda.ui.components.*
@@ -92,6 +93,9 @@ data class ListStyle(
 )
 val LocalListStyle = staticCompositionLocalOf { ListStyle() }
 
+/** Quanto sono fitte le righe dei preferiti in home. */
+val LocalHomeDensity = staticCompositionLocalOf { HomeDensity.NORMAL }
+
 /** Stile delle icone corrente (ORIGINAL, DOTS, MATERIAL, OUTLINE, STICKER, WATERCOLOR, MARBLE). */
 val LocalIconStyle = staticCompositionLocalOf { "ORIGINAL" }
 val LocalNotificationImages = staticCompositionLocalOf { com.gabrielepiccione.onda.data.NotificationImages.THUMBNAIL }
@@ -176,8 +180,9 @@ fun OndaTheme(settings: Settings, content: @Composable () -> Unit) {
         LocalOndaHaptics provides rememberOndaHaptics(settings.haptics),
         LocalIconStyle provides settings.iconStyle,
         LocalNotificationImages provides settings.notificationImages,
+        LocalHomeDensity provides settings.homeDensity,
         LocalOndaTokens provides OndaTokens(),
-        LocalDensity provides Density(base.density, base.fontScale * settings.textScale),
+        LocalDensity provides Density(base.density, (if (settings.devLargeText) LARGE_TEXT_TEST else base.fontScale) * settings.textScale),
     ) {
         MaterialTheme(colorScheme = scheme, typography = typography, content = content)
     }
@@ -242,6 +247,30 @@ fun rememberWallpaperAccent(): Color? {
     return color?.let { vivid(Color(it)) }
 }
 
+/**
+ * Luminosità (0 nero, 1 bianco) del colore principale dello sfondo, aggiornata quando lo sfondo cambia;
+ * null prima di Android 8.1 o se Android non ne conosce i colori.
+ */
+@Composable
+fun rememberWallpaperLuminance(): Float? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return null
+    val context = LocalContext.current
+    val wm = remember { android.app.WallpaperManager.getInstance(context) }
+    var luminance by remember {
+        androidx.compose.runtime.mutableStateOf(
+            runCatching { wm.getWallpaperColors(android.app.WallpaperManager.FLAG_SYSTEM)?.primaryColor?.luminance() }.getOrNull()
+        )
+    }
+    androidx.compose.runtime.DisposableEffect(wm) {
+        val listener = android.app.WallpaperManager.OnColorsChangedListener { colors, which ->
+            if (which and android.app.WallpaperManager.FLAG_SYSTEM != 0) luminance = colors?.primaryColor?.luminance()
+        }
+        runCatching { wm.addOnColorsChangedListener(listener, android.os.Handler(android.os.Looper.getMainLooper())) }
+        onDispose { runCatching { wm.removeOnColorsChangedListener(listener) } }
+    }
+    return luminance
+}
+
 /** Rende l'accento abbastanza saturo e luminoso da essere usabile su sfondo scuro o chiaro. */
 private fun vivid(c: Color): Color {
     val hsv = FloatArray(3)
@@ -273,3 +302,6 @@ fun typographyWith(family: FontFamily): Typography {
 
 /** Impedisce che i tocchi su un pannello sovrapposto arrivino alla home sottostante. */
 fun Modifier.blockTouches(): Modifier = this.then(Modifier.pointerInput(Unit) { detectTapGestures() })
+
+/** Scala del carattere usata dalla prova "testo grande" delle misure di sviluppo. */
+private const val LARGE_TEXT_TEST = 1.3f

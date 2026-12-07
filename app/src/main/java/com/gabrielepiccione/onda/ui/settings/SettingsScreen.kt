@@ -16,22 +16,13 @@ import com.gabrielepiccione.onda.data.PrefixKind
 import com.gabrielepiccione.onda.data.SearchPrefixes
 import com.gabrielepiccione.onda.ui.components.OndaChip
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.foundation.layout.imePadding
 import com.gabrielepiccione.onda.data.MusicBackdropMode
-import com.gabrielepiccione.onda.ui.components.MusicBackdrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
-import com.gabrielepiccione.onda.data.HomeLights
-import com.gabrielepiccione.onda.data.HomePresence
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.material.icons.filled.AutoAwesome
 import com.gabrielepiccione.onda.data.ContextProfile
-import androidx.compose.material.icons.filled.HourglassEmpty
 import com.gabrielepiccione.onda.data.UsageStatsRepository
 import com.gabrielepiccione.onda.util.HapticEvent
 import com.gabrielepiccione.onda.util.HapticSupport
@@ -49,36 +40,24 @@ import com.gabrielepiccione.onda.ui.sheets.*
 
 import androidx.compose.ui.res.stringResource
 import com.gabrielepiccione.onda.R
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Category
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
 import com.gabrielepiccione.onda.data.SettingsSearch
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -89,9 +68,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -115,13 +92,9 @@ import com.gabrielepiccione.onda.data.ActionArg
 import com.gabrielepiccione.onda.data.ActionChoice
 import com.gabrielepiccione.onda.data.ActionNeed
 import com.gabrielepiccione.onda.data.Actions
-import com.gabrielepiccione.onda.data.ClockSpacing
 import com.gabrielepiccione.onda.data.GestureAction
-import com.gabrielepiccione.onda.data.MusicWallpaper
 import com.gabrielepiccione.onda.ui.components.ActionPickerDialog
 import com.gabrielepiccione.onda.ui.components.TonalIcon
-import com.gabrielepiccione.onda.ui.components.actionSummary
-import com.gabrielepiccione.onda.data.HomeSuggestions
 import com.gabrielepiccione.onda.data.UsageReminders
 import com.gabrielepiccione.onda.core.icons.IconPacks
 import com.gabrielepiccione.onda.data.Settings
@@ -421,307 +394,20 @@ internal fun SettingsScreen(
                     stringResource(R.string.dev_entry_duration), stringResource(R.string.value_ms, duration), duration.toFloat(),
                     EntryTiming.DURATION_DEFAULT.toFloat(), EntryTiming.DURATION_MIN.toFloat()..EntryTiming.DURATION_MAX.toFloat(), step = EntryTiming.STEP.toFloat(),
                 ) { v -> onEdit { it.copy(entryDurationMs = EntryTiming.duration(v.toInt())) } }
+                SwitchRow(stringResource(R.string.dev_large_text), stringResource(R.string.dev_large_text_sub), settings.devLargeText) { v -> onEdit { it.copy(devLargeText = v) } }
             }
         }
 
-        if (page == SettingsPage.STYLE) Group(stringResource(R.string.section_styles)) {
-            SettingsSupporting(stringResource(R.string.styles_subtitle))
-            FilledTonalButton(onClick = { actions.openStyles() }, modifier = Modifier.padding(top = 10.dp)) { Text(stringResource(R.string.styles_open)) }
-        }
+        if (page == SettingsPage.STYLE) StylePage(settings, status, actions, onBeatExplain = { beatExplain = true })
 
-        if (page == SettingsPage.STYLE) Group(stringResource(R.string.section_music_backdrop)) {
-            SettingsSupporting(stringResource(R.string.music_backdrop_sub))
-            TextChoices(
-                listOf(
-                    MusicBackdropMode.OFF to stringResource(R.string.music_backdrop_off),
-                    MusicBackdropMode.COLORS to stringResource(R.string.music_backdrop_colors),
-                    MusicBackdropMode.MOTION to stringResource(R.string.music_backdrop_motion),
-                    MusicBackdropMode.BEAT to stringResource(R.string.music_backdrop_beat),
-                ),
-                settings.musicBackdrop,
-            ) { m ->
-                // "A ritmo" chiede il microfono: prima si spiega perché, poi si chiede
-                if (m == MusicBackdropMode.BEAT && !status.microphonePermission) beatExplain = true else onEdit { it.copy(musicBackdrop = m) }
-            }
-            if (settings.musicBackdrop != MusicBackdropMode.OFF) {
-                // Anteprima dal vivo con i colori di esempio: com'è lo strato sotto la velatura
-                Box(
-                    Modifier
-                        .padding(vertical = 8.dp)
-                        .fillMaxWidth()
-                        .height(120.dp)
-                        .clip(RoundedCornerShape(20.dp)),
-                ) {
-                    MusicBackdrop(
-                        art = null,
-                        playing = true,
-                        mode = settings.musicBackdrop,
-                        intensity = settings.musicBackdropIntensity,
-                        dark = colors.dark,
-                        modifier = Modifier.matchParentSize(),
-                    )
-                    Text(
-                        stringResource(R.string.music_backdrop_preview),
-                        color = colors.onWallpaper,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.align(Alignment.Center),
-                    )
-                }
-                ValueSlider(stringResource(R.string.music_backdrop_intensity), percentText(settings.musicBackdropIntensity), settings.musicBackdropIntensity, Settings().musicBackdropIntensity, 0.2f..1f) { v ->
-                    onEdit { it.copy(musicBackdropIntensity = v) }
-                }
-                SwitchRow(stringResource(R.string.music_backdrop_home), null, settings.musicBackdropHome) { v -> onEdit { it.copy(musicBackdropHome = v) } }
-                SwitchRow(stringResource(R.string.music_backdrop_list), null, settings.musicBackdropList) { v -> onEdit { it.copy(musicBackdropList = v) } }
-                SwitchRow(stringResource(R.string.music_backdrop_search), null, settings.musicBackdropSearch) { v -> onEdit { it.copy(musicBackdropSearch = v) } }
-                ClickRow(
-                    stringResource(R.string.music_wallpaper_base),
-                    stringResource(if (settings.musicWallpaperBase.isBlank()) R.string.music_wallpaper_base_none else R.string.music_wallpaper_base_set),
-                ) { actions.pickWallpaperBase() }
-                ClickRow(stringResource(R.string.music_wallpaper_set), stringResource(R.string.music_wallpaper_set_sub)) { actions.musicWallpaper() }
-                SettingsSupporting(
-                    stringResource(
-                        when (MusicWallpaper.lockSupport(Build.VERSION.SDK_INT)) {
-                            MusicWallpaper.LockSupport.CHOOSE_IN_PREVIEW -> R.string.music_wallpaper_lock_14
-                            MusicWallpaper.LockSupport.WITH_HOME_UNLESS_SEPARATE_LOCK -> R.string.music_wallpaper_lock_old
-                        },
-                    ),
-                )
-            }
-        }
+        if (page == SettingsPage.CLOCK) ClockPage(settings, status, actions)
 
-        if (page == SettingsPage.STYLE) Group(stringResource(R.string.section_style)) {
-            Label(stringResource(R.string.theme))
-            ThemeTiles(settings.themeMode) { mode -> onEdit { it.copy(themeMode = mode) } }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                SwitchRow(stringResource(R.string.dynamic_color), stringResource(R.string.dynamic_color_sub), settings.dynamicColor) { v -> onEdit { it.copy(dynamicColor = v) } }
-            }
-            if (!settings.dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-                Label(stringResource(R.string.accent_color))
-                ColorSwatches(AccentChoices, settings.accent) { argb -> onEdit { it.copy(accent = argb) } }
-            }
-            // Il secondo colore del tema: evidenzia interruttori, lettere e selezioni
-            Label(stringResource(R.string.theme_accent_color))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(
-                    selected = settings.themeAccent == 0L,
-                    onClick = { onEdit { it.copy(themeAccent = 0L) } },
-                    label = { Text(stringResource(R.string.theme_accent_auto)) },
-                )
-            }
-            ColorSwatches(AccentChoices + ACCENT_EXTRA, settings.themeAccent) { argb -> onEdit { it.copy(themeAccent = argb) } }
-            SettingsSupporting(stringResource(R.string.theme_accent_sub))
-            ValueSlider(stringResource(R.string.wallpaper_dim), percentText(settings.wallpaperDim), settings.wallpaperDim, Settings().wallpaperDim, 0f..0.8f) { v -> onEdit { it.copy(wallpaperDim = v) } }
-            TextButton(onClick = { actions.wallpaper() }) { Text(stringResource(R.string.change_wallpaper_ellipsis)) }
-        }
+        if (page == SettingsPage.TEXT) TextPage(settings, actions)
 
-        if (page == SettingsPage.CLOCK) Group(stringResource(R.string.edit_clock)) {
-            SwitchRow(stringResource(R.string.clock_date), null, settings.showClock) { v -> onEdit { it.copy(showClock = v) } }
-            if (settings.showClock) {
-                Label(stringResource(R.string.clock_style_setting))
-                ClockStyleTiles(settings.clockStyle, seconds = settings.clockSeconds) { st -> onEdit { it.copy(clockStyle = st) } }
-                ValueSlider(stringResource(R.string.edit_size), percentText(settings.clockScale), settings.clockScale, Settings().clockScale, 0.6f..1.6f) { v -> onEdit { it.copy(clockScale = v) } }
-                SwitchRow(stringResource(R.string.clock_seconds), stringResource(R.string.clock_seconds_sub), settings.clockSeconds) { v -> onEdit { it.copy(clockSeconds = v) } }
-                Label(stringResource(R.string.edit_alignment))
-                AlignTiles(settings.clockAlign) { a -> onEdit { it.copy(clockAlign = a) } }
-            }
-        }
-
-        if (page == SettingsPage.CLOCK && settings.showClock) Group(stringResource(R.string.section_under_clock)) {
-            SwitchRow(stringResource(R.string.next_event), stringResource(R.string.next_event_sub), settings.showCalendar) { v ->
-                onEdit { it.copy(showCalendar = v) }
-                if (v && !status.calendarPermission) actions.calendarPermission()
-            }
-            SwitchRow(stringResource(R.string.show_battery), null, settings.showBattery) { v -> onEdit { it.copy(showBattery = v) } }
-            SwitchRow(
-                stringResource(R.string.weather_title),
-                when {
-                    settings.showWeather && !status.weatherInstalled -> stringResource(R.string.weather_needs_app)
-                    settings.showWeather && !status.weatherPermission -> stringResource(R.string.weather_needs_permission)
-                    else -> stringResource(R.string.weather_sub)
-                },
-                settings.showWeather,
-            ) { v ->
-                onEdit { it.copy(showWeather = v) }
-                if (v && status.weatherInstalled && !status.weatherPermission) actions.weatherPermission()
-            }
-        }
-
-        if (page == SettingsPage.TEXT) Group(stringResource(R.string.section_text)) {
-            Label(stringResource(R.string.font))
-            FontTiles(settings.font) { f -> onEdit { it.copy(font = f) } }
-            ValueSlider(stringResource(R.string.text_size), percentText(settings.textScale), settings.textScale, Settings().textScale, 0.8f..1.3f, steps = 4) { v -> onEdit { it.copy(textScale = v) } }
-            Label(stringResource(R.string.text_color))
-            FilterChip(selected = settings.textColor == 0L, onClick = { onEdit { it.copy(textColor = 0) } }, label = { Text(stringResource(R.string.text_color_auto)) })
-            ColorSwatches(TextColorChoices, settings.textColor) { argb -> onEdit { it.copy(textColor = argb) } }
-            Label(stringResource(R.string.list_alignment))
-            AlignTiles(settings.listAlign) { a -> onEdit { it.copy(listAlign = a) } }
-            ValueSlider(
-                stringResource(R.string.font_weight),
-                settings.listFontWeight.toString(),
-                settings.listFontWeight.toFloat(),
-                Settings().listFontWeight.toFloat(),
-                100f..900f,
-                steps = 7,
-            ) { v -> onEdit { it.copy(listFontWeight = (v / 100).roundToInt() * 100) } }
-            ValueSlider(
-                stringResource(R.string.letter_spacing),
-                percentText(settings.listLetterSpacing),
-                settings.listLetterSpacing,
-                Settings().listLetterSpacing,
-                -0.05f..0.2f,
-            ) { v -> onEdit { it.copy(listLetterSpacing = v) } }
-            SwitchRow(stringResource(R.string.text_shadow), stringResource(R.string.text_shadow_sub), settings.textShadow) { v -> onEdit { it.copy(textShadow = v) } }
-        }
-
-        if (page == SettingsPage.TEXT) Group(stringResource(R.string.custom_fonts)) {
-            FontRow(stringResource(R.string.font_for_list), settings.customFontList, onImport = { actions.importFont(false) }, onClear = { onEdit { it.copy(customFontList = "") } })
-            FontRow(stringResource(R.string.font_for_clock), settings.customFontClock, onImport = { actions.importFont(true) }, onClear = { onEdit { it.copy(customFontClock = "") } })
-        }
-
-        if (page == SettingsPage.ICONS) Group(stringResource(R.string.section_icons)) {
-            SwitchRow(stringResource(R.string.show_icons), null, settings.showIcons) { v -> onEdit { it.copy(showIcons = v) } }
-            if (settings.showIcons) {
-                ValueSlider(stringResource(R.string.icon_size), percentText(settings.iconSize), settings.iconSize, Settings().iconSize, 0.75f..1.4f) { v -> onEdit { it.copy(iconSize = v) } }
-                Label(stringResource(R.string.icon_style))
-                val sample = remember(allApps) { allApps.firstOrNull { !it.hasCustomIcon } }
-                IconStyleTiles(settings.iconStyle, sample) { id -> onEdit { it.copy(iconStyle = id) } }
-                Label(stringResource(R.string.icon_shape))
-                IconShapeTiles(settings.iconShape) { id -> onEdit { it.copy(iconShape = id) } }
-                SettingsSupporting(stringResource(R.string.icon_shape_hint))
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    SwitchRow(stringResource(R.string.themed_icons), stringResource(R.string.themed_icons_sub), settings.themedIcons) { v -> onEdit { it.copy(themedIcons = v) } }
-                }
-                val systemDefault = stringResource(R.string.system_default)
-                val packLabel = remember(settings.iconPack, systemDefault) {
-                    if (settings.iconPack.isBlank()) systemDefault
-                    else runCatching { pm.getApplicationLabel(pm.getApplicationInfo(settings.iconPack, 0)).toString() }.getOrDefault(settings.iconPack)
-                }
-                ClickRow(stringResource(R.string.icon_pack), packLabel) { iconPackDialog = true }
-            }
-        }
-
-        if (page == SettingsPage.HOME) Group(stringResource(R.string.section_favorites)) {
-            SwitchRow(stringResource(R.string.hide_fav_names), stringResource(R.string.hide_fav_names_sub), settings.hideFavoriteNames) { v -> onEdit { it.copy(hideFavoriteNames = v) } }
-            SwitchRow(stringResource(R.string.suggested_setting), stringResource(R.string.suggested_setting_sub), settings.suggestInHome) { v -> onEdit { it.copy(suggestInHome = v) } }
-            allApps.filter { it.key in settings.suggestionsDismissed }.forEach { app ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Text(app.label, color = colors.onWallpaperMuted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { onEdit { HomeSuggestions.restore(it, app.key) } }) { Text(stringResource(R.string.suggested_restore)) }
-                }
-            }
-        }
-
-        if (page == SettingsPage.HOME) Group(stringResource(R.string.section_blocks)) {
-            SwitchRow(stringResource(R.string.music_player), stringResource(R.string.music_player_sub), settings.showMedia) { v -> onEdit { it.copy(showMedia = v) } }
-            SwitchRow(stringResource(R.string.agenda_title), stringResource(R.string.agenda_sub), settings.showAgenda) { v ->
-                onEdit { it.copy(showAgenda = v) }
-                if (v && !status.calendarPermission) actions.calendarPermission()
-            }
-            SwitchRow(stringResource(R.string.summary_title), stringResource(R.string.summary_sub), settings.showNotificationSummary) { v ->
-                onEdit { it.copy(showNotificationSummary = v) }
-                if (v && !status.notificationAccess) actions.notificationAccess()
-            }
-        }
+        if (page == SettingsPage.ICONS) IconsPage(settings, allApps, actions, onIconPack = { iconPackDialog = true })
 
         if (page == SettingsPage.HOME) {
-            CalendarSettings(settings, status.calendarPermission, onEdit, actions::calendarDiagnostics, actions::openCalendarSystemSettings, actions::calendarPermission)
-        }
-
-        if (page == SettingsPage.HOME) Group(stringResource(R.string.section_layout)) {
-            SwitchRow(stringResource(R.string.layout_lock), stringResource(R.string.layout_lock_sub), settings.lockLayout) { v -> onEdit { it.copy(lockLayout = v) } }
-            SwitchRow(stringResource(R.string.hide_status_bar), null, settings.hideStatusBar) { v -> onEdit { it.copy(hideStatusBar = v) } }
-            SwitchRow(stringResource(R.string.return_animation), stringResource(R.string.return_animation_sub), settings.returnAnimation) { v -> onEdit { it.copy(returnAnimation = v) } }
-        }
-
-        if (page == SettingsPage.HOME) Group(stringResource(R.string.home_block_spacing)) {
-            SettingsSupporting(stringResource(R.string.home_block_spacing_sub))
-            ValueSlider(
-                stringResource(R.string.home_block_spacing),
-                stringResource(
-                    when {
-                        settings.homeBlockSpacing <= 4 -> R.string.spacing_compact
-                        settings.homeBlockSpacing >= 24 -> R.string.spacing_wide
-                        else -> R.string.spacing_normal
-                    },
-                ) + " · " + stringResource(R.string.value_dp, settings.homeBlockSpacing),
-                settings.homeBlockSpacing.toFloat(),
-                Settings().homeBlockSpacing.toFloat(),
-                0f..32f,
-                steps = 7,
-            ) { v -> onEdit { it.copy(homeBlockSpacing = (v / 4f).roundToInt() * 4) } }
-            SwitchRow(stringResource(R.string.cards_carousel), stringResource(R.string.cards_carousel_sub), settings.cardsCarousel) { v -> onEdit { it.copy(cardsCarousel = v) } }
-            ValueSlider(
-                stringResource(R.string.clock_inner_spacing),
-                stringResource(R.string.value_dp, settings.clockInnerSpacing),
-                settings.clockInnerSpacing.toFloat(),
-                ClockSpacing.DEFAULT.toFloat(),
-                ClockSpacing.MIN.toFloat()..ClockSpacing.MAX.toFloat(),
-                steps = ClockSpacing.MAX / ClockSpacing.STEP - 1,
-            ) { v -> onEdit { it.copy(clockInnerSpacing = ClockSpacing.snap(v)) } }
-        }
-
-        if (page == SettingsPage.HOME) Group(stringResource(R.string.home_position)) {
-            HomePositionControl(settings, showLabel = false) { onEdit(it) }
-        }
-
-        if (page == SettingsPage.HOME) Group(stringResource(R.string.section_widgets)) {
-            val homeWidgets = settings.widgetIds + settings.widgetStacks.flatMap { it.widgets }
-            if (homeWidgets.isEmpty()) {
-                SettingsSupporting(stringResource(R.string.no_home_widgets))
-            }
-            homeWidgets.forEach { id ->
-                val info = widgets.infoFor(id)
-                val label: String? = info?.let { i -> runCatching { i.loadLabel(pm) }.getOrNull() }
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Text(label ?: stringResource(R.string.widget_number, id), color = colors.onWallpaper, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { widgetToRemove = id }) { Text(stringResource(R.string.remove)) }
-                }
-            }
-            FilledTonalButton(onClick = { actions.addWidget() }, modifier = Modifier.padding(top = 6.dp)) { Text(stringResource(R.string.add_widget)) }
-        }
-
-        if (page == SettingsPage.HOME) Group(stringResource(R.string.section_notifications)) {
-            SwitchRow(stringResource(R.string.hide_shortcuts_with_notifications), stringResource(R.string.hide_shortcuts_with_notifications_sub), settings.hideShortcutsWithNotifications) { v ->
-                onEdit { it.copy(hideShortcutsWithNotifications = v) }
-            }
-            Label(stringResource(R.string.notif_images))
-            TextChoices(
-                com.gabrielepiccione.onda.data.NotificationImages.entries.map { it to stringResource(it.labelRes) },
-                settings.notificationImages,
-            ) { v -> onEdit { it.copy(notificationImages = v) } }
-            SettingsSupporting(stringResource(R.string.notif_images_sub))
-        }
-
-        if (page == SettingsPage.HOME) Group(stringResource(R.string.section_lights)) {
-            SettingsSupporting(stringResource(R.string.lights_sub))
-            SwitchRow(stringResource(R.string.lights_enable), null, settings.homeLights) { v ->
-                onEdit { it.copy(homeLights = v) }
-                if (v && !status.locationPermission) actions.locationPermission()
-            }
-            if (settings.homeLights) {
-                if (!status.locationPermission) {
-                    StatusRow(stringResource(R.string.lights_permission), false, "", stringResource(R.string.lights_permission_ko)) { actions.locationPermission() }
-                }
-                ClickRow(
-                    stringResource(R.string.lights_wifi),
-                    if (settings.homeWifi.isBlank()) stringResource(R.string.lights_wifi_none) else stringResource(R.string.lights_wifi_saved, settings.homeWifi),
-                ) { wifiConfirm = actions.currentWifi().orEmpty() }
-                ClickRow(
-                    stringResource(R.string.lights_widget),
-                    stringResource(
-                        when {
-                            settings.homeLightsWidget <= 0 -> R.string.lights_widget_none
-                            actions.widgetExists(settings.homeLightsWidget) -> R.string.lights_widget_set
-                            else -> R.string.lights_widget_stale
-                        },
-                    ),
-                ) { actions.pickLightsWidget() }
-                LightsStatus(
-                    settings.copy(homeLightsWidget = settings.homeLightsWidget.takeIf { actions.widgetExists(it) } ?: 0),
-                    status.locationPermission,
-                    onLocate = { actions.locateHome() },
-                )
-            }
+            HomePage(settings, allApps, status, widgets, actions, onRemoveWidget = { widgetToRemove = it }, onConfirmWifi = { wifiConfirm = it })
         }
 
         if (page == SettingsPage.ALPHABET) Group(stringResource(R.string.section_alphabet)) {
@@ -1338,154 +1024,14 @@ internal fun SettingsScreen(
     }
 }
 
-/** Pagine delle impostazioni, nell'ordine mostrato nell'indice. */
-internal enum class SettingsPage(@StringRes val titleRes: Int, @StringRes val subRes: Int, val icon: ImageVector) {
-    STYLE(R.string.section_style, R.string.page_style_sub, Icons.Filled.Palette),
-    CLOCK(R.string.edit_clock, R.string.page_clock_sub, Icons.Filled.Schedule),
-    TEXT(R.string.section_text, R.string.page_text_sub, Icons.Filled.TextFields),
-    ICONS(R.string.section_icons, R.string.page_icons_sub, Icons.Filled.Category),
-    HOME(R.string.section_home, R.string.page_home_sub, Icons.Filled.Home),
-    ALPHABET(R.string.page_alphabet, R.string.page_alphabet_sub, Icons.Filled.Search),
-    GESTURES(R.string.section_gestures, R.string.page_gestures_sub, Icons.Filled.TouchApp),
-    CONTEXTS(R.string.page_contexts, R.string.page_contexts_sub, Icons.Filled.AutoAwesome),
-    AUTOMATIONS(R.string.page_automations, R.string.page_automations_sub, Icons.Filled.Bolt),
-    WELLBEING(R.string.page_wellbeing, R.string.page_wellbeing_sub, Icons.Filled.HourglassEmpty),
-    APPS(R.string.page_apps, R.string.page_apps_sub, Icons.Filled.Apps),
-    BACKUP(R.string.section_backup, R.string.page_backup_sub, Icons.Filled.Backup),
-}
-
 private const val HIGHLIGHT_MS = 4_000L
 private const val MIN_HEIGHT_FOR_PREVIEW = 720
 private const val MAX_FONT_FOR_FIXED_PREVIEW = 1.15f
 
-/** Una voce cercabile: il titolo, la pagina che la contiene e parole in più per trovarla. */
-internal class SettingEntry(@StringRes val titleRes: Int, val page: SettingsPage, @StringRes val keywordsRes: Int)
-
-internal val SETTING_ENTRIES = listOf(
-    SettingEntry(R.string.section_style, SettingsPage.STYLE, R.string.kw_style),
-    SettingEntry(R.string.section_music_backdrop, SettingsPage.STYLE, R.string.kw_music),
-    SettingEntry(R.string.dynamic_color, SettingsPage.STYLE, R.string.kw_style),
-    SettingEntry(R.string.accent_color, SettingsPage.STYLE, R.string.kw_style),
-    SettingEntry(R.string.clock_date, SettingsPage.CLOCK, R.string.kw_clock),
-    SettingEntry(R.string.clock_style_setting, SettingsPage.CLOCK, R.string.kw_clock),
-    SettingEntry(R.string.show_battery, SettingsPage.CLOCK, R.string.kw_clock),
-    SettingEntry(R.string.next_event, SettingsPage.CLOCK, R.string.kw_clock),
-    SettingEntry(R.string.font, SettingsPage.TEXT, R.string.kw_text),
-    SettingEntry(R.string.text_color, SettingsPage.TEXT, R.string.kw_text),
-    SettingEntry(R.string.list_alignment, SettingsPage.TEXT, R.string.kw_text),
-    SettingEntry(R.string.text_shadow, SettingsPage.TEXT, R.string.kw_text),
-    SettingEntry(R.string.custom_fonts, SettingsPage.TEXT, R.string.kw_text),
-    SettingEntry(R.string.show_icons, SettingsPage.ICONS, R.string.kw_icons),
-    SettingEntry(R.string.icon_style, SettingsPage.ICONS, R.string.kw_icons),
-    SettingEntry(R.string.icon_shape, SettingsPage.ICONS, R.string.kw_icons),
-    SettingEntry(R.string.themed_icons, SettingsPage.ICONS, R.string.kw_icons),
-    SettingEntry(R.string.icon_pack, SettingsPage.ICONS, R.string.kw_icons),
-    SettingEntry(R.string.home_position, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.music_player, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.agenda_title, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.summary_title, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.section_widgets, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.hide_fav_names, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.notif_images, SettingsPage.HOME, R.string.kw_notif),
-    SettingEntry(R.string.hide_shortcuts_with_notifications, SettingsPage.HOME, R.string.kw_notif),
-    SettingEntry(R.string.suggested_setting, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.layout_lock, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.hide_status_bar, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.home_block_spacing, SettingsPage.HOME, R.string.kw_home),
-    SettingEntry(R.string.section_lights, SettingsPage.HOME, R.string.kw_lights),
-    SettingEntry(R.string.alphabet_left, SettingsPage.ALPHABET, R.string.kw_alphabet),
-    SettingEntry(R.string.hide_alphabet, SettingsPage.ALPHABET, R.string.kw_alphabet),
-    SettingEntry(R.string.contacts_in_alphabet, SettingsPage.ALPHABET, R.string.kw_alphabet),
-    SettingEntry(R.string.search_button, SettingsPage.ALPHABET, R.string.kw_search),
-    SettingEntry(R.string.search_button_color, SettingsPage.ALPHABET, R.string.kw_search),
-    SettingEntry(R.string.search_button_icon, SettingsPage.ALPHABET, R.string.kw_search),
-    SettingEntry(R.string.search_engine, SettingsPage.ALPHABET, R.string.kw_search),
-    SettingEntry(R.string.section_prefixes, SettingsPage.ALPHABET, R.string.kw_search),
-    SettingEntry(R.string.music_app, SettingsPage.ALPHABET, R.string.kw_music),
-    SettingEntry(R.string.section_gestures_custom, SettingsPage.GESTURES, R.string.kw_gestures),
-    SettingEntry(R.string.section_gestures_fixed, SettingsPage.GESTURES, R.string.kw_gestures),
-    SettingEntry(R.string.open_animation, SettingsPage.GESTURES, R.string.kw_gestures),
-    SettingEntry(R.string.haptics, SettingsPage.GESTURES, R.string.kw_haptics),
-    SettingEntry(R.string.section_plug_play, SettingsPage.APPS, R.string.kw_apps),
-    SettingEntry(R.string.section_breaker, SettingsPage.WELLBEING, R.string.kw_wellbeing),
-    SettingEntry(R.string.section_reminders, SettingsPage.WELLBEING, R.string.kw_wellbeing),
-    SettingEntry(R.string.page_wellbeing, SettingsPage.WELLBEING, R.string.kw_wellbeing),
-    SettingEntry(R.string.page_contexts, SettingsPage.CONTEXTS, R.string.kw_contexts),
-    SettingEntry(R.string.page_automations, SettingsPage.AUTOMATIONS, R.string.kw_automations),
-    SettingEntry(R.string.blocks_title, SettingsPage.WELLBEING, R.string.kw_blocks),
-    SettingEntry(R.string.suggest_enable, SettingsPage.CONTEXTS, R.string.kw_contexts),
-    SettingEntry(R.string.ctx_fixed_title, SettingsPage.CONTEXTS, R.string.kw_contexts),
-    SettingEntry(R.string.section_limits, SettingsPage.WELLBEING, R.string.kw_wellbeing),
-    SettingEntry(R.string.section_grayscale, SettingsPage.WELLBEING, R.string.kw_wellbeing),
-    SettingEntry(R.string.private_space, SettingsPage.APPS, R.string.kw_apps),
-    SettingEntry(R.string.section_hidden, SettingsPage.APPS, R.string.kw_apps),
-    SettingEntry(R.string.protect_hidden, SettingsPage.APPS, R.string.kw_apps),
-    SettingEntry(R.string.section_backup, SettingsPage.BACKUP, R.string.kw_backup),
-    SettingEntry(R.string.auto_backup, SettingsPage.BACKUP, R.string.kw_backup),
-)
-
-/** Scelta in corso per un gesto: si apre in un dialogo con tutte le azioni in vista. */
 /** Scelta in corso dell'app o della scorciatoia di un gesto; [save] riceve l'argomento scelto. */
 private class ArgPick(val kind: ActionArg, val save: (String) -> Unit)
 
 private class GesturePick(@StringRes val titleRes: Int, val current: GestureAction, val onPick: (GestureAction) -> Unit)
-
-/** Azione di un gesto: dove si fa, cosa fa ora, e l'avviso sull'accessibilità quando serve. */
-@Composable
-private fun GestureSetting(
-    title: String,
-    subtitle: String,
-    action: GestureAction,
-    appKey: String,
-    allApps: List<AppInfo>,
-    accessibilityEnabled: Boolean,
-    onOpen: () -> Unit,
-    onChooseApp: (ActionArg) -> Unit,
-) {
-    val colors = LocalOndaColors.current
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onOpen)
-            .padding(vertical = 10.dp),
-    ) {
-        Text(title, color = colors.onWallpaper, style = MaterialTheme.typography.bodyLarge)
-        Text(subtitle, color = colors.onWallpaperMuted, style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(action.labelRes), color = colors.accent, style = MaterialTheme.typography.bodyMedium)
-    }
-    if (action == GestureAction.OPEN_APP) {
-        ClickRow(stringResource(R.string.gesture_choose_app), allApps.firstOrNull { it.key == appKey }?.label ?: stringResource(R.string.gesture_app_none)) { onChooseApp(ActionArg.APP) }
-    }
-    if (action == GestureAction.OPEN_SHORTCUT) {
-        ClickRow(stringResource(R.string.gesture_open_shortcut), actionSummary(ActionChoice(action, appKey), allApps, stringResource(R.string.gesture_app_none))) { onChooseApp(ActionArg.SHORTCUT) }
-    }
-    if (Actions.need(action) == ActionNeed.ACCESSIBILITY && !accessibilityEnabled) {
-        SettingsSupporting(stringResource(R.string.double_tap_lock_off))
-    }
-}
-
-/** Colori in più per l'accento, oltre a quelli del primario. */
-private val ACCENT_EXTRA = listOf(0xFFE57373, 0xFFF06292, 0xFF4DB6AC, 0xFF9575CD)
-
-private fun Modifier.androidxHeightIn(): Modifier = this.then(Modifier.heightIn(max = 420.dp))
-
-@Composable
-private fun FontRow(title: String, path: String, onImport: () -> Unit, onClear: () -> Unit) {
-    val colors = LocalOndaColors.current
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text(title, color = colors.onWallpaper, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                if (path.isBlank()) stringResource(R.string.font_from_theme) else java.io.File(path).name.substringAfter('_'),
-                color = colors.onWallpaperMuted,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-        if (path.isNotBlank()) TextButton(onClick = onClear) { Text(stringResource(R.string.remove)) }
-        TextButton(onClick = onImport) { Text(stringResource(R.string.font_import)) }
-    }
-}
 
 @Composable
 private fun Group(title: String, content: @Composable () -> Unit) = SettingsSection(title) { content() }
@@ -1502,134 +1048,8 @@ private fun ClickRow(text: String, value: String, onClick: () -> Unit) = Setting
 @Composable
 private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) = RadioItem(label, selected, onClick)
 
-@Composable
-private fun StatusRow(title: String, ok: Boolean, okText: String, koText: String, onClick: () -> Unit) {
-    val colors = LocalOndaColors.current
-    SettingsItem(
-        headline = title,
-        supporting = (if (ok) okText else koText).ifBlank { null },
-        onClick = onClick,
-        trailing = {
-            Icon(
-                if (ok) Icons.Filled.CheckCircle else Icons.Filled.Error,
-                contentDescription = null,
-                tint = if (ok) colors.accent else MaterialTheme.colorScheme.error,
-            )
-        },
-    )
-}
-
-/**
- * Stato delle luci di casa in diretta: cosa vede il telefono adesso e, se il widget non c'è, il primo
- * motivo da sistemare. Si aggiorna ogni 5 secondi mentre la pagina è aperta.
- */
-@Composable
-private fun LightsStatus(settings: Settings, permission: Boolean, onLocate: () -> Unit) {
-    val colors = LocalOndaColors.current
-    val context = LocalContext.current
-    var tick by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            kotlinx.coroutines.delay(5_000)
-            tick++
-        }
-    }
-    val ssid = remember(tick, permission) { HomePresence.currentSsid(context) }
-    val locationOn = remember(tick) { HomePresence.locationEnabled(context) }
-    val hasPlace = settings.homeLatitude != 0.0 || settings.homeLongitude != 0.0
-    val sun = remember(settings.homeLatitude, settings.homeLongitude) {
-        if (hasPlace) HomeLights.sunTimes(java.time.LocalDate.now(), settings.homeLatitude, settings.homeLongitude) else null
-    }
-    val minute = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
-    val dark = HomeLights.isDark(System.currentTimeMillis(), sun, minute)
-    val missing = HomeLights.missing(settings.homeLights, permission, locationOn, settings.homeLightsWidget, ssid, settings.homeWifi, dark)
-    val time = java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT)
-    fun clock(ms: Long) = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).toLocalTime().format(time)
-
-    Column(
-        Modifier
-            .padding(top = 12.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.panelHigh)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(stringResource(R.string.lights_status_title), color = colors.accent, style = MaterialTheme.typography.labelLarge)
-        StatusLine(stringResource(R.string.lights_status_wifi_now), ssid ?: stringResource(R.string.lights_status_unknown), ssid != null)
-        StatusLine(stringResource(R.string.lights_status_home), stringResource(if (HomeLights.isHome(ssid, settings.homeWifi)) R.string.yes else R.string.no), HomeLights.isHome(ssid, settings.homeWifi))
-        StatusLine(
-            stringResource(R.string.lights_status_dark),
-            if (sun != null) stringResource(R.string.lights_status_sun, clock(sun.sunset - HomeLights.DUSK_MARGIN_MS), clock(sun.sunrise))
-            else stringResource(R.string.lights_status_fallback),
-            dark,
-        )
-        StatusLine(stringResource(R.string.lights_widget), stringResource(if (settings.homeLightsWidget > 0) R.string.lights_widget_set else R.string.lights_widget_none), settings.homeLightsWidget > 0)
-        Text(
-            when (missing) {
-                null -> stringResource(R.string.lights_ok)
-                HomeLights.Missing.DISABLED -> stringResource(R.string.lights_why_disabled)
-                HomeLights.Missing.PERMISSION -> stringResource(R.string.lights_why_permission)
-                HomeLights.Missing.LOCATION_OFF -> stringResource(R.string.lights_why_location_off)
-                HomeLights.Missing.NO_HOME_WIFI -> stringResource(R.string.lights_why_no_home)
-                HomeLights.Missing.NOT_HOME -> stringResource(R.string.lights_why_not_home)
-                HomeLights.Missing.NO_WIDGET -> stringResource(R.string.lights_why_no_widget)
-                HomeLights.Missing.NOT_DARK -> stringResource(R.string.lights_why_not_dark)
-            },
-            color = colors.onWallpaper,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-        if (!hasPlace && permission) {
-            TextButton(onClick = onLocate) { Text(stringResource(R.string.lights_locate)) }
-        }
-    }
-}
-
-@Composable
-private fun StatusLine(label: String, value: String, ok: Boolean) {
-    val colors = LocalOndaColors.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (ok) Icons.Filled.Check else Icons.Filled.Close, null, tint = if (ok) colors.accent else colors.onWallpaperMuted, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = colors.onWallpaperMuted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(value, color = colors.onWallpaper, style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-private fun prefixLabel(kind: PrefixKind): Int = when (kind) {
-    PrefixKind.CALC -> R.string.prefix_calc
-    PrefixKind.CONTACTS -> R.string.prefix_contacts
-    PrefixKind.SETTINGS -> R.string.prefix_settings
-    PrefixKind.PLAY -> R.string.prefix_play
-    PrefixKind.SPOTIFY -> R.string.prefix_spotify
-}
-
-private fun prefixExample(kind: PrefixKind): Int = when (kind) {
-    PrefixKind.CALC -> R.string.prefix_calc_example
-    PrefixKind.CONTACTS -> R.string.prefix_contacts_example
-    PrefixKind.SETTINGS -> R.string.prefix_settings_example
-    PrefixKind.PLAY -> R.string.prefix_play_example
-    PrefixKind.SPOTIFY -> R.string.prefix_spotify_example
-}
-
-/** App che sanno far partire un brano da una ricerca (letto qui per non passare il repository alla pagina). */
-@Composable
-private fun mediaApps(): List<String> {
-    val context = LocalContext.current
-    return remember {
-        runCatching {
-            context.packageManager.queryIntentActivities(android.content.Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH), 0)
-                .map { it.activityInfo.packageName }
-                .distinct()
-        }.getOrDefault(emptyList())
-    }
-}
 /** A quale elenco di Benessere digitale si aggiunge l'app scelta. */
 private enum class AppPickTarget { BREAKER, REMINDERS }
-
-/** Minuti dalla mezzanotte come "22:30". */
-private fun minuteLabel(minute: Int): String = "%d:%02d".format(minute / 60 % 24, minute % 60)
 
 /** Tocchi sulla versione per sbloccare le misure di sviluppo. */
 private const val DEV_TAPS = 7

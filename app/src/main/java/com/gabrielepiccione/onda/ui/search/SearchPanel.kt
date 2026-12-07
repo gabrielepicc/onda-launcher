@@ -5,6 +5,7 @@ package com.gabrielepiccione.onda.ui.search
 import androidx.annotation.StringRes
 import com.gabrielepiccione.onda.ui.components.TonalIcon
 import com.gabrielepiccione.onda.ui.theme.LocalOndaTokens
+import com.gabrielepiccione.onda.util.ReadabilityVeil
 import com.gabrielepiccione.onda.data.SettingsSearch
 import com.gabrielepiccione.onda.ui.settings.SETTING_ENTRIES
 import com.gabrielepiccione.onda.ui.settings.SettingEntry
@@ -118,6 +119,7 @@ internal fun SearchPanel(
     } else {
         emptyList()
     }
+    val wallpaperLuminance = rememberWallpaperLuminance()
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) {
@@ -128,8 +130,8 @@ internal fun SearchPanel(
     Column(
         Modifier
             .fillMaxSize()
-            // Nessun pannello opaco: resta visibile lo sfondo, appena velato per leggere i risultati
-            .background((if (colors.dark) Color.Black else Color.White).copy(alpha = SEARCH_TINT))
+            // Nessun pannello opaco: resta visibile lo sfondo, velato quanto basta a leggere i risultati su quello sfondo
+            .background((if (colors.dark) Color.Black else Color.White).copy(alpha = ReadabilityVeil.searchAlpha(wallpaperLuminance, colors.dark)))
             .blockTouches()
             .statusBarsPadding()
             .imePadding()
@@ -371,7 +373,6 @@ private fun SimpleRow(icon: @Composable () -> Unit, label: String, muted: Boolea
 
 /** Velatura sopra lo sfondo durante la ricerca (si somma a quella generale della home). */
 /** Velo sotto la ricerca: abbastanza da tenere il testo leggibile (≥ 4,5:1) anche su sfondi chiari e molto dettagliati. */
-private const val SEARCH_TINT = 0.6f
 
 private fun spotifyTypeLabel(type: SpotifyType): Int = when (type) {
     SpotifyType.PLAYLIST -> R.string.media_playlist
