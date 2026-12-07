@@ -4,6 +4,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Ricerca: installate di recente**: a campo vuoto la ricerca mostra le ultime app installate (dalla più nuova, senza le protette), come su Niagara, al posto di «Cercate spesso»; senza date d'installazione restano le più usate. Le app aperte spesso dalla ricerca vengono comunque prima tra i risultati mentre scrivi. Il cursore «Suggerimenti nella ricerca» decide quante mostrarne.
 - **Correzioni home e cartelle**:
   - Orologio con un widget accanto: data, batteria e meteo vanno a capo interi invece di finire una lettera per riga sopra il widget.
   - Alfabeto: sul lato opposto alle lettere resta solo una striscia fissa di 14 dp sul bordo (prima 48 dp, che copriva le icone e faceva partire l'alfabeto toccando un'app); si regola solo la zona del lato delle lettere.

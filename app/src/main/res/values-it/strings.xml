@@ -1059,13 +1059,12 @@
         <item quantity="one">%d notifica</item>
         <item quantity="other">%d notifiche</item>
     </plurals>
-    <string name="search_frequent">Cercate spesso</string>
     <string name="search_most_used">Usate di frequente</string>
     <string name="search_prefix_tip">= per calcolare · @ per i contatti · / per le impostazioni</string>
     <string name="search_suggestions_title">Suggerimenti</string>
     <string name="search_suggestions">Suggerimenti nella ricerca</string>
     <string name="search_suggestions_none">Nessuno</string>
-    <string name="search_suggestions_sub">Le app che apri più spesso dalla ricerca, mostrate a campo vuoto. Si contano solo l\'app e quante volte, mai ciò che scrivi, e niente lascia il telefono o finisce nei backup.</string>
+    <string name="search_suggestions_sub">Le ultime app installate, mostrate a campo vuoto. Tra i risultati vengono prima anche le app che apri più spesso dalla ricerca: si contano solo l\'app e quante volte, mai ciò che scrivi, e niente lascia il telefono.</string>
     <string name="search_history_clear">Cancella cronologia delle ricerche</string>
     <string name="search_history_clear_confirm">Dimenticare quali app hai aperto dalla ricerca?</string>
     <string name="gesture_widget_show">Mostra widget</string>
@@ -1229,6 +1228,7 @@
     <string name="cal_probe_step">%1$s: %2$d righe</string>
     <string name="cal_probe_table">Tabella Events: %1$d righe in totale · evento futuro più vicino: %2$s</string>
     <string name="cal_probe_none">nessuno</string>
+    <string name="search_recent_installs">Installate di recente</string>
     <string name="folder_group_apps">App e scorciatoie</string>
     <string name="folder_group_behavior">Comportamento</string>
     <string name="folder_apps_empty">Nella cartella non ci sono ancora app.</string>
