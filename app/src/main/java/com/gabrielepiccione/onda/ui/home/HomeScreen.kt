@@ -4,6 +4,9 @@
 
 package com.gabrielepiccione.onda.ui.home
 
+import com.gabrielepiccione.onda.data.RecentInstalls
+import com.gabrielepiccione.onda.data.FolderContents
+import com.gabrielepiccione.onda.util.AlphabetLayout
 import androidx.compose.runtime.snapshotFlow
 import com.gabrielepiccione.onda.util.LocalNow
 import com.gabrielepiccione.onda.data.CalendarLogic
@@ -29,7 +32,6 @@ import com.gabrielepiccione.onda.OndaApp
 import com.gabrielepiccione.onda.data.WidgetVisibility
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import com.gabrielepiccione.onda.data.SearchRanking
 import com.gabrielepiccione.onda.data.WidgetCatalog
 import com.gabrielepiccione.onda.data.ContextProfile
 import com.gabrielepiccione.onda.data.ProfileSuggestion
@@ -282,13 +284,10 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     val settings = state.settings
     // Le scelte sul calendario (giorni, calendari spenti) si vedono subito, senza aspettare il prossimo rientro
     LaunchedEffect(settings.nextEventDays, settings.calendarsExcluded, settings.agendaDays, settings.allDayMode, status.calendarPermission) { vm.refreshCalendar() }
-    val searchHistory by vm.searchHistory.history.collectAsStateWithLifecycle()
-    // A ricerca vuota: «Cercate spesso», oppure le più usate se le cercate sono meno di due
-    val searchPick = remember(searchHistory, state.allApps, state.suggestions, settings.searchSuggestions, settings.protectedApps) {
-        SearchRanking.pick(
-            searchHistory, System.currentTimeMillis(), settings.searchSuggestions, state.allApps, state.suggestions,
-            settings.protectedApps.map { UsageReminders.packageOf(it) }.toSet(),
-        ) { it.packageName }
+    // A ricerca vuota, come su Niagara: le app installate di recente (o, senza date, le più usate)
+    val searchPick = remember(state.allApps, state.suggestions, settings.searchSuggestions, settings.protectedApps) {
+        val protectedPackages = settings.protectedApps.map { UsageReminders.packageOf(it) }.toSet()
+        RecentInstalls.forSearch(state.allApps, state.suggestions, settings.searchSuggestions, { it.packageName in protectedPackages }) { it.installedAt }
     }
     val colors = LocalOndaColors.current
     val context = LocalContext.current
@@ -307,6 +306,8 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     val rowBounds = remember { HashMap<String, androidx.compose.ui.geometry.Rect>() }
     fun rowTracker(id: String): Modifier = Modifier.onGloballyPositioned { rowBounds[id] = it.boundsInRoot() }
     fun openQuick(app: AppInfo, rowId: String? = null) {
+        // Le scorciatoie nelle cartelle non hanno il popup dell'app: si tolgono dal menu della cartella
+        if (FolderContents.isShortcut(app.key)) return
         quickAnchor = rowId?.let { rowBounds[it] }
         quickFor = app
     }
@@ -412,6 +413,11 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     }
 
     fun launchApp(app: AppInfo) {
+        // Una scorciatoia dentro una cartella si apre direttamente
+        if (FolderContents.isShortcut(app.key)) {
+            if (vm.launchFolderShortcut(app.key)) scope.launch { delay(380); closeAll() }
+            return
+        }
         // Usage Breaker: prima la pausa, poi l'eventuale sblocco
         guarded(app) { startApp(app) }
     }
@@ -694,7 +700,8 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
                             if (app.swipeTarget.isNullOrBlank()) openQuick(app, "h_" + app.key) else performEncoded(app.swipeTarget)
                         },
                         onSwipeLeft = { markSwiped(); NotificationStore.dismissAll(app.packageName) },
-                        onNotificationClick = { openNotification(it) },
+                        // Il tocco sulla notifica apre il popup dell'app (notifiche, risposta, azioni); sull'icona apre l'app
+                        onNotificationClick = { openQuick(app, "h_" + app.key) },
                         onNotificationDismiss = { NotificationStore.dismiss(it) },
                         onNotificationReply = { n, text -> NotificationStore.reply(context, n, text) },
                         onNotificationAction = { n, a -> NotificationStore.runAction(context, n, a) },
@@ -1202,7 +1209,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
                                     onSwipe = { openQuick(app, rowId) },
                                     onOpenPanel = { openQuick(app, rowId) },
                                     onSwipeLeft = { NotificationStore.dismissAll(app.packageName) },
-                                    onNotificationClick = { openNotification(it) },
+                                    onNotificationClick = { openQuick(app, rowId) },
                                     onNotificationDismiss = { NotificationStore.dismiss(it) },
                                     modifier = Modifier
                                         .animateItem(fadeInSpec = Motion.enter(), placementSpec = Motion.offsetEnter, fadeOutSpec = Motion.exit())
@@ -1293,7 +1300,9 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
             onClick = { launchApp(it) },
             onLongClick = { openQuick(it, "a_" + it.key) },
             onOpenPanel = { openQuick(it, "a_" + it.key) },
-            onNotificationClick = { openNotification(it) },
+            onNotificationClick = { n ->
+                state.allApps.firstOrNull { it.packageName == n.packageName }?.let { openQuick(it, "a_" + it.key) } ?: openNotification(n)
+            },
             rowModifier = { rowTracker("a_" + it.key) },
             privateLocked = privateSpace?.locked?.takeUnless { settings.hidePrivateSpace },
             privateApps = state.privateApps,
@@ -1427,7 +1436,8 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
                 showLetters = false,
                 maxLetterStep = settings.alphabetStepDp.dp,
                 restFraction = settings.alphabetRest,
-                hotAreaWidth = settings.alphabetHotAreaDp.dp,
+                // Lato opposto: solo una striscia fissa sul bordo, per non rubare i tocchi alle icone
+                hotAreaWidth = AlphabetLayout.OPPOSITE_EDGE_DP.dp,
                 modifier = Modifier
                     .align(if (settings.leftHanded) Alignment.CenterEnd else Alignment.CenterStart)
                     .zIndex(2f)
@@ -1468,7 +1478,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
                 SearchPanel(
                     results = search,
                     suggestions = searchPick.first,
-                    suggestionsTitle = if (searchPick.second) R.string.search_frequent else R.string.search_most_used,
+                    suggestionsTitle = if (searchPick.second) R.string.search_recent_installs else R.string.search_most_used,
                     showIcons = settings.showIcons,
                     themedIcons = settings.themedIcons,
                     contactsPermission = status.contactsPermission,
@@ -2078,7 +2088,8 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
         val idx = settings.favorites.indexOf(FOLDER_PREFIX + f.id)
         FolderSheet(
             folder = live,
-            apps = live.apps.mapNotNull { state.app(it) },
+            // Le voci come le vede la home: app e scorciatoie (con il loro nome e la loro icona)
+            apps = state.folders.firstOrNull { it.folder.id == f.id }?.apps.orEmpty(),
             widgets = vm.widgets,
             canMoveUp = idx > 0,
             canMoveDown = idx in 0 until settings.favorites.lastIndex,
@@ -2098,6 +2109,15 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
             onSwipe = { vm.settingsRepo.setFolderSwipe(f.id, Actions.encode(it)) },
             onWidgetLayout = { vm.settingsRepo.setFolderWidgetLayout(f.id, it) },
             onEditOrder = { orderFor = WidgetGroupRef.Folder(f.id) },
+            onAddApps = { keys -> vm.addAppsToFolder(f.id, keys) },
+            onRemoveEntry = { entry -> vm.removeFromFolder(f.id, entry) },
+            onAddShortcut = { choice ->
+                Actions.parseShortcut(choice.arg)?.let { (pkg, id) ->
+                    state.allApps.firstOrNull { it.packageName == pkg }?.let { app ->
+                        vm.shortcuts(app).firstOrNull { it.id == id }?.let { vm.addShortcutToFolder(f.id, it) }
+                    }
+                }
+            },
         )
     }
 

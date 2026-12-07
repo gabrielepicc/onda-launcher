@@ -37,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,6 +72,8 @@ fun HostedWidget(
     onLongPress: (() -> Unit)? = null,
     /** Larghezza scelta e "Automatica"; null = tutta la larghezza e altezza da [heightDp]. */
     size: WidgetSize? = null,
+    /** Pagina di un carosello: la pressione lunga aspetta di più, così lo scorrimento laterale non apre il menu. */
+    inCarousel: Boolean = false,
 ) {
     val info = remember(id) { widgets.infoFor(id) } ?: return
     val density = LocalDensity.current
@@ -99,7 +100,10 @@ fun HostedWidget(
         AndroidView(
             factory = { ctx ->
                 (widgets.createView(ctx, id) ?: View(ctx)).also { v ->
-                    (v as? com.gabrielepiccione.onda.data.OndaWidgetHostView)?.onLongPress = { currentLongPress?.invoke() }
+                    (v as? com.gabrielepiccione.onda.data.OndaWidgetHostView)?.let { host ->
+                        host.onLongPress = { currentLongPress?.invoke() }
+                        host.inCarousel = inCarousel
+                    }
                 }
             },
             update = { view ->
@@ -184,7 +188,7 @@ fun WidgetStackCard(
         ) { page ->
             stack.widgets.getOrNull(page)?.let { id ->
                 androidx.compose.runtime.key(id) {
-                    HostedWidget(id, widgets, heightDp = height, highlighted = highlighted, onLongPress = guardedLongPress, size = size)
+                    HostedWidget(id, widgets, heightDp = height, highlighted = highlighted, onLongPress = guardedLongPress, size = size, inCarousel = true)
                 }
             }
         }

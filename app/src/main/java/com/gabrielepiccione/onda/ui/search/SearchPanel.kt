@@ -77,8 +77,8 @@ import com.gabrielepiccione.onda.data.ContactHit
 internal fun SearchPanel(
     results: SearchResults,
     suggestions: List<AppInfo>,
-    /** «Cercate spesso» oppure, come ripiego, «Usate di frequente». */
-    @StringRes suggestionsTitle: Int = R.string.search_frequent,
+    /** «Installate di recente» oppure, come ripiego, «Usate di frequente». */
+    @StringRes suggestionsTitle: Int = R.string.search_recent_installs,
     showIcons: Boolean,
     themedIcons: Boolean,
     contactsPermission: Boolean,

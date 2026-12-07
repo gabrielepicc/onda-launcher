@@ -1059,13 +1059,12 @@
         <item quantity="one">%d notification</item>
         <item quantity="other">%d notifications</item>
     </plurals>
-    <string name="search_frequent">Searched often</string>
     <string name="search_most_used">Used often</string>
     <string name="search_prefix_tip">= to calculate · @ for contacts · / for settings</string>
     <string name="search_suggestions_title">Suggestions</string>
     <string name="search_suggestions">Suggestions in search</string>
     <string name="search_suggestions_none">None</string>
-    <string name="search_suggestions_sub">Apps you open most from search, shown when the field is empty. Only the app and how often are counted, never what you type, and nothing leaves the phone or goes into backups.</string>
+    <string name="search_suggestions_sub">The latest installed apps, shown when the field is empty. Apps you open often from search also come first among the results: only the app and how often are counted, never what you type, and nothing leaves the phone.</string>
     <string name="search_history_clear">Clear search history</string>
     <string name="search_history_clear_confirm">Forget which apps you opened from search?</string>
     <string name="gesture_widget_show">Show widget</string>
@@ -1233,4 +1232,14 @@
     <string name="gesture_hide_app_notifications_desc">Removes the app\'s notifications as soon as they arrive, while the condition lasts (it cannot stop a sound that already played)</string>
     <string name="auto_tpl_cameras_home">Quiet cameras at home</string>
     <string name="auto_tpl_cameras_home_sub">At home Ring notifications disappear as soon as they arrive; they come back when you leave. For no sound at all, also set the Ring channels to silent or use Ring\'s own modes.</string>
+    <string name="search_recent_installs">Recently installed</string>
+    <string name="folder_group_apps">Apps and shortcuts</string>
+    <string name="folder_group_behavior">Behavior</string>
+    <string name="folder_apps_empty">No apps in this folder yet.</string>
+    <string name="folder_add_apps">Add apps</string>
+    <string name="folder_add_apps_count">Add (%1$d)</string>
+    <string name="folder_add_shortcut">Add a shortcut</string>
+    <string name="folder_add_shortcut_sub">An action of an app, like «New message»</string>
+    <string name="folder_remove_entry">Remove %1$s from the folder</string>
+    <string name="folder_widget_of">Widget of %1$s</string>
 </resources>

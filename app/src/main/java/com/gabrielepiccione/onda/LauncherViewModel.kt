@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Gabriele Piccione
 package com.gabrielepiccione.onda
 
+import com.gabrielepiccione.onda.data.FolderContents
 import com.gabrielepiccione.onda.data.DayLabel
 import com.gabrielepiccione.onda.data.CalendarLogic
 import com.gabrielepiccione.onda.data.TraceSnapshot
@@ -254,11 +255,32 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }.sortedWith { a, b -> collator.compare(a.label, b.label) }
 
         val byKey = all.associateBy { it.key }
+        // Voce di una cartella: un'app, oppure una scorciatoia (mostrata come un'app con il suo nome e la sua icona)
+        fun folderEntry(entry: String): AppInfo? {
+            if (!FolderContents.isShortcut(entry)) return byKey[entry]?.takeIf { !it.isHidden }
+            val key = entry.removePrefix(SHORTCUT_PREFIX)
+            val shortcut = settings.pinnedShortcuts.firstOrNull { it.key == key } ?: return null
+            val info = pinned[key] ?: return null
+            val base = all.firstOrNull { it.packageName == shortcut.packageName }
+            return AppInfo(
+                key = entry,
+                component = android.content.ComponentName(shortcut.packageName, FOLDER_SHORTCUT_CLASS),
+                user = base?.user ?: android.os.Process.myUserHandle(),
+                label = info.label.ifBlank { shortcut.label },
+                originalLabel = shortcut.label,
+                icon = info.icon ?: base?.icon ?: return null,
+                mono = null,
+                isWorkProfile = false,
+                isFavorite = false,
+                isHidden = false,
+                swipeTarget = null,
+            )
+        }
         // Preferiti contestuali: i primi slot restano, gli altri vengono dal profilo attivo
         val home = ContextProfiles.favorites(settings.favorites, settings.fixedFavoriteSlots, profile).mapNotNull { entry ->
             if (entry.startsWith(com.gabrielepiccione.onda.data.FOLDER_PREFIX)) {
                 val f = settings.folders[entry.removePrefix(com.gabrielepiccione.onda.data.FOLDER_PREFIX)] ?: return@mapNotNull null
-                HomeEntry.Group(f, f.apps.mapNotNull { byKey[it] })
+                HomeEntry.Group(f, f.apps.mapNotNull { folderEntry(it) })
             } else if (entry.startsWith(MEDIA_PREFIX)) {
                 val id = entry.removePrefix(MEDIA_PREFIX)
                 settings.mediaShortcuts.firstOrNull { it.id == id }?.let { m ->
@@ -290,7 +312,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             // In fondo all'elenco: tutte le cartelle, in ordine alfabetico
             folders = settings.folders.values
                 .sortedWith { a, b -> collator.compare(a.name, b.name) }
-                .map { f -> HomeEntry.Group(f, f.apps.mapNotNull { byKey[it]?.takeIf { a -> !a.isHidden } }) },
+                .map { f -> HomeEntry.Group(f, f.apps.mapNotNull { folderEntry(it) }) },
             recentlyInstalled = RecentInstalls.pick(visible) { it.installedAt },
             notifications = notifs.filterKeys { it !in settings.mutedNotifications },
             settings = settings,
@@ -553,6 +575,38 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun renameFolder(id: String, name: String) = settingsRepo.renameFolder(id, name)
     fun deleteFolder(id: String) = settingsRepo.deleteFolder(id).forEach { widgets.deleteId(it) }
     fun moveToFolder(app: AppInfo, folderId: String?) = settingsRepo.moveAppToFolder(app.key, folderId)
+
+    /** Aggiunge app alla cartella (dal suo menu). */
+    fun addAppsToFolder(folderId: String, keys: List<String>) = settingsRepo.edit { FolderContents.addApps(it, folderId, keys) }
+
+    /** Toglie un'app o una scorciatoia dalla cartella; una scorciatoia non più usata si toglie anche dal sistema. */
+    fun removeFromFolder(folderId: String, entry: String) {
+        val before = settingsRepo.current
+        settingsRepo.edit { FolderContents.remove(it, folderId, entry) }
+        if (FolderContents.isShortcut(entry)) {
+            val key = entry.removePrefix(SHORTCUT_PREFIX)
+            val pinned = before.pinnedShortcuts.firstOrNull { it.key == key } ?: return
+            if (settingsRepo.current.pinnedShortcuts.none { it.key == key }) {
+                appsRepo.unpinShortcut(pinned.packageName, pinned.userSerial, PinnedShortcuts.idsFor(settingsRepo.current, pinned.packageName, pinned.userSerial))
+            }
+        }
+    }
+
+    /** Fissa una scorciatoia nel sistema e la mette nella cartella (non tra i preferiti). */
+    fun addShortcutToFolder(folderId: String, s: ShortcutInfo) {
+        val current = settingsRepo.current
+        val serialGuess = current.pinnedShortcuts.firstOrNull { it.packageName == s.`package` }?.userSerial ?: 0L
+        val serial = appsRepo.pinShortcut(s, PinnedShortcuts.idsFor(current, s.`package`, serialGuess)) ?: return
+        val label = (s.shortLabel ?: s.longLabel)?.toString().orEmpty()
+        settingsRepo.edit { FolderContents.addShortcut(it, folderId, PinnedShortcut(s.`package`, s.id, serial, label)) }
+    }
+
+    /** Apre una scorciatoia di una cartella; false se non è più valida. */
+    fun launchFolderShortcut(entry: String): Boolean {
+        val info = appsRepo.pinned.value[entry.removePrefix(SHORTCUT_PREFIX)] ?: return false
+        appsRepo.startShortcut(info.shortcut)
+        return true
+    }
     fun moveEntry(entryKey: String, delta: Int) = settingsRepo.moveFavorite(entryKey, delta)
     fun removeFolderWidget(folderId: String, id: Int) {
         widgets.deleteId(id)
@@ -613,3 +667,6 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
 /** Un'app bloccata: pacchetto, nome della regola (vuoto = bloccata a mano) e minuto di fine, se c'è. */
 data class BlockNotice(val packageName: String, val name: String, val until: Int?)
+
+/** Classe finta del componente delle scorciatoie nelle cartelle: non è un'app, si apre con la scorciatoia. */
+private const val FOLDER_SHORTCUT_CLASS = "onda.folder.shortcut"
