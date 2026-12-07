@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Gabriele Piccione
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.gabrielepiccione.onda.ui.components
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.gabrielepiccione.onda.util.LocalUiClock
 import com.gabrielepiccione.onda.util.LocalNow
 import com.gabrielepiccione.onda.data.UiTime
@@ -165,13 +167,15 @@ fun ClockHeader(
             .padding(horizontal = 16.dp)
     ) {
         ClockFace(now, style, scale, textAlign, seconds)
-        // Bersaglio di tocco da 48 dp con altezza minima interna, senza margini esterni
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+        // Bersaglio di tocco da 48 dp con altezza minima interna, senza margini esterni. Data, batteria e meteo vanno a capo
+        // interi quando lo spazio è stretto (widget accanto all'orologio): mai una lettera per riga
+        FlowRow(modifier = Modifier.heightIn(min = 48.dp)) {
             Text(
                 now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale)).replaceFirstChar { it.titlecase(locale) },
                 color = colors.onWallpaperMuted,
                 style = MaterialTheme.typography.titleMedium.copy(shadow = shadow),
                 textAlign = textAlign,
+                softWrap = false,
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onDate).padding(vertical = 2.dp),
             )
             if (showBattery) {
@@ -181,6 +185,8 @@ fun ClockHeader(
                         "  ·  " + (if (battery.charging) "⚡" else "") + "${battery.level}%",
                         color = if (!battery.charging && battery.level <= 15) MaterialTheme.colorScheme.error else colors.onWallpaperMuted,
                         style = MaterialTheme.typography.titleMedium.copy(shadow = shadow),
+                        softWrap = false,
+                        modifier = Modifier.padding(vertical = 2.dp),
                     )
                 }
             }
@@ -189,6 +195,7 @@ fun ClockHeader(
                     "  ·  " + stringResource(R.string.weather_degrees, temperature),
                     color = colors.onWallpaperMuted,
                     style = MaterialTheme.typography.titleMedium.copy(shadow = shadow),
+                    softWrap = false,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onDate).padding(vertical = 2.dp),
                 )
             }

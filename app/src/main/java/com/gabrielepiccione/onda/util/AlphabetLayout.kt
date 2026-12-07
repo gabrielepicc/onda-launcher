@@ -7,6 +7,20 @@ package com.gabrielepiccione.onda.util
  * delle lettere è compatta e ancorata in basso. Tutte le misure sono in pixel. Testabile su JVM.
  */
 object AlphabetLayout {
+    /**
+     * Zona invisibile sul lato opposto alle lettere (dp): fissa e stretta, solo il bordo dello schermo, così un tocco
+     * sulle icone delle app (che iniziano a [ICON_START_DP] dal bordo) non fa mai partire l'alfabeto.
+     * Solo la zona del lato delle lettere è regolabile nelle impostazioni.
+     */
+    const val OPPOSITE_EDGE_DP = 14
+    const val ICON_START_DP = 28
+
+    /** Larghezza della zona di tocco: con le lettere almeno 36 dp; senza, quella chiesta (o 28 dp se non è indicata). */
+    fun hotWidthDp(requestedDp: Int, showLetters: Boolean): Int = when {
+        showLetters -> maxOf(requestedDp, 36)
+        requestedDp > 0 -> requestedDp
+        else -> 28
+    }
 
     /** Distanza tra due lettere: quella massima, o meno se non ci stanno tutte. */
     fun step(zoneHeight: Float, count: Int, maxStep: Float): Float =

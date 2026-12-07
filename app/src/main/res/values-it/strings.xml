@@ -1229,4 +1229,13 @@
     <string name="cal_probe_table">Tabella Events: %1$d righe in totale · evento futuro più vicino: %2$s</string>
     <string name="cal_probe_none">nessuno</string>
     <string name="search_recent_installs">Installate di recente</string>
+    <string name="folder_group_apps">App e scorciatoie</string>
+    <string name="folder_group_behavior">Comportamento</string>
+    <string name="folder_apps_empty">Nella cartella non ci sono ancora app.</string>
+    <string name="folder_add_apps">Aggiungi app</string>
+    <string name="folder_add_apps_count">Aggiungi (%1$d)</string>
+    <string name="folder_add_shortcut">Aggiungi una scorciatoia</string>
+    <string name="folder_add_shortcut_sub">Un\'azione di un\'app, come «Nuovo messaggio»</string>
+    <string name="folder_remove_entry">Togli %1$s dalla cartella</string>
+    <string name="folder_widget_of">Widget di %1$s</string>
 </resources>

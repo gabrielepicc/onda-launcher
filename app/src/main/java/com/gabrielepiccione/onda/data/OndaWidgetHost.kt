@@ -24,6 +24,9 @@ class OndaWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
     var onLongPress: (() -> Unit)? = null
 
+    /** Nei caroselli la pressione lunga aspetta di più (vedi [WidgetGestures]): uno scorrimento lento non apre il menu. */
+    var inCarousel: Boolean = false
+
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val longPressTimeout = ViewConfiguration.getLongPressTimeout().toLong()
     private var downX = 0f
@@ -60,7 +63,7 @@ class OndaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             MotionEvent.ACTION_DOWN -> {
                 fired = false
                 downX = ev.x; downY = ev.y
-                postDelayed(longPressRunnable, longPressTimeout)
+                postDelayed(longPressRunnable, WidgetGestures.longPressMs(longPressTimeout, inCarousel))
             }
             MotionEvent.ACTION_MOVE -> {
                 if (abs(ev.x - downX) > touchSlop || abs(ev.y - downY) > touchSlop) removeCallbacks(longPressRunnable)
