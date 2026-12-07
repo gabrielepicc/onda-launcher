@@ -58,8 +58,7 @@ nomi, icone o grafica di Niagara.
 ## Verifica
 CI di GitHub Actions (`.github/workflows/build-apk.yml`): `recordRoborazziDebug` (test JVM + screenshot), `lintRelease`,
 `ktlintCheck`, `assembleRelease`. **Ogni modifica visiva si verifica da soli sugli screenshot** (artefatto `screenshots`, test in
-`app/src/test/.../screens/`, 4 varianti: scuro, carattere 1,3, sfondo chiaro): scaricarli e guardarli prima di chiedere al proprietario.
-SDK locale facoltativo (vedi `docs/architecture.md`, «Screenshot»).
+`app/src/test/.../screens/`, varianti scuro/chiaro/carattere 1,3; dettagli in `docs/architecture.md`): guardarli prima di chiedere.
 ```bash
 # stato dell'ultima run di un branch
 gh api "repos/gabrielepicc/onda-launcher/actions/runs?branch=<branch>&per_page=1" --jq '.workflow_runs[0] | "\(.id) \(.status) \(.conclusion)"'
