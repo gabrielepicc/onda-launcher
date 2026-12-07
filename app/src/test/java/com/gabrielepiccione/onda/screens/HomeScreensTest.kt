@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Gabriele Piccione
+package com.gabrielepiccione.onda.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
+import com.gabrielepiccione.onda.data.HomeDensity
+import com.gabrielepiccione.onda.data.Settings
+import com.gabrielepiccione.onda.data.WidgetManager
+import com.gabrielepiccione.onda.ui.components.FavoriteRow
+import com.gabrielepiccione.onda.ui.sheets.AppQuickPopup
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Screenshot di home e popup in ogni variante (tema, carattere 1,3, sfondo chiaro). */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w393dp-h852dp-xxhdpi")
+class HomeScreensTest(private val variant: ScreenshotKit.Variant) {
+    @get:Rule val rule = createComposeRule()
+
+    private val whatsapp = ScreenshotKit.app("WhatsApp", 0xFF25D366.toInt())
+    private val favorites = listOf(
+        whatsapp,
+        ScreenshotKit.app("Telefono", 0xFF4285F4.toInt()),
+        ScreenshotKit.app("Fotocamera", 0xFF9E9E9E.toInt()),
+        ScreenshotKit.app("Spotify", 0xFF1DB954.toInt()),
+        ScreenshotKit.app("Calendario", 0xFF3F51B5.toInt()),
+        ScreenshotKit.app("Impostazioni di sistema", 0xFF607D8B.toInt()),
+    )
+
+    @Test
+    fun popup() = ScreenshotKit.shoot(rule, "popup_whatsapp", variant) {
+        val now = System.currentTimeMillis()
+        AppQuickPopup(
+            app = whatsapp,
+            anchor = null,
+            shortcuts = emptyList(),
+            shortcutIcon = { null },
+            notifications = listOf(ScreenshotKit.chat(whatsapp, now)),
+            widgetIds = emptyList(),
+            relatedApps = emptyList(),
+            onRelatedApp = {},
+            onEdit = {},
+            widgets = WidgetManager(RuntimeEnvironment.getApplication()),
+            themedIcons = false,
+            onOpenApp = {},
+            onShortcut = {},
+            onNotification = {},
+            onDismissNotification = {},
+            onNotificationAction = { _, _ -> },
+            onReply = {},
+            onToggleFavorite = {},
+            onInfo = {},
+            onUninstall = {},
+            onMoreOptions = {},
+            onDismiss = {},
+        )
+    }
+
+    @Test fun preferitiNormale() = favorites(HomeDensity.NORMAL)
+
+    @Test fun preferitiCompatta() = favorites(HomeDensity.COMPACT)
+
+    @Test fun preferitiAriosa() = favorites(HomeDensity.SPACIOUS)
+
+    private fun favorites(density: HomeDensity) =
+        ScreenshotKit.shoot(rule, "home_preferiti_${density.name.lowercase()}", variant, Settings(homeDensity = density)) {
+            val now = System.currentTimeMillis()
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 48.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                favorites.forEach { app ->
+                    FavoriteRow(
+                        app = app,
+                        swipeTarget = null,
+                        notifications = if (app == whatsapp) listOf(ScreenshotKit.chat(app, now)) else emptyList(),
+                        showIcon = true,
+                        themedIcons = false,
+                        onClick = {},
+                        onLongClick = {},
+                        onSwipe = {},
+                        onNotificationClick = {},
+                        onNotificationDismiss = {},
+                    )
+                }
+            }
+        }
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun variants() = ScreenshotKit.VARIANTS.map { arrayOf<Any>(it) }
+    }
+}

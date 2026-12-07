@@ -6,6 +6,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("org.jlleitschuh.gradle.ktlint")
+    id("io.github.takahirom.roborazzi")
 }
 
 android {
@@ -67,6 +68,8 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric legge risorse e temi veri per gli screenshot delle schermate
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -96,9 +99,31 @@ dependencies {
     implementation(project(":core:icons"))
 
     testImplementation("junit:junit:4.13.2")
+    // Screenshot delle schermate su JVM: Robolectric (MIT) + Roborazzi (Apache 2.0), solo nei test
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.36.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.36.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+}
+
+// Robolectric scarica Android in esecuzione, un file per test in parallelo (e Maven Central risponde 429):
+// lo scarica invece Gradle una volta sola, con la sua cache, e Robolectric lavora offline.
+val robolectricAndroid: Configuration by configurations.creating
+dependencies { robolectricAndroid("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7") }
+val robolectricJars = tasks.register<Copy>("robolectricJars") {
+    from(robolectricAndroid)
+    into(layout.buildDirectory.dir("robolectric-jars"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(robolectricJars)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric-jars").get().asFile.absolutePath)
+    // Gli screenshot con la grafica nativa chiedono memoria
+    maxHeapSize = "2g"
 }
 
 ktlint {
