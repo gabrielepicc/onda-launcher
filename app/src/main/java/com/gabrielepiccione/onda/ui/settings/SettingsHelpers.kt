@@ -150,6 +150,7 @@ internal val SETTING_ENTRIES = listOf(
     SettingEntry(R.string.private_space, SettingsPage.APPS, R.string.kw_apps),
     SettingEntry(R.string.section_hidden, SettingsPage.APPS, R.string.kw_apps),
     SettingEntry(R.string.protect_hidden, SettingsPage.APPS, R.string.kw_apps),
+    SettingEntry(R.string.hidden_in_search, SettingsPage.APPS, R.string.kw_apps),
     SettingEntry(R.string.section_backup, SettingsPage.BACKUP, R.string.kw_backup),
     SettingEntry(R.string.auto_backup, SettingsPage.BACKUP, R.string.kw_backup),
 )

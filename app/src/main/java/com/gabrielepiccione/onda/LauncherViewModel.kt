@@ -12,6 +12,7 @@ import com.gabrielepiccione.onda.data.ReturnPolicy
 import com.gabrielepiccione.onda.data.AutomationOverrides
 import com.gabrielepiccione.onda.data.SearchHistoryStore
 import com.gabrielepiccione.onda.data.SearchRanking
+import com.gabrielepiccione.onda.data.SearchScope
 import com.gabrielepiccione.onda.data.LaunchLogFormat
 import com.gabrielepiccione.onda.data.LaunchRecord
 import com.gabrielepiccione.onda.data.HomePresence
@@ -524,7 +525,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val q = query.normalizedForSearch().trim()
         if (q.isEmpty()) return emptyList()
         val s = state.value
-        return (s.allApps + s.hiddenApps).mapNotNull { app ->
+        return SearchScope.candidates(s.allApps, s.hiddenApps, settingsRepo.current).mapNotNull { app ->
             val label = app.label.normalizedForSearch()
             val words = label.split(' ', '-', '.', '_', '(', ')').filter { it.isNotEmpty() }
             val initials = words.joinToString("") { it.take(1) }

@@ -452,6 +452,8 @@ data class Settings(
     val protectedApps: Set<String> = emptySet(),
     /** Richiede lo sblocco anche per vedere l'elenco delle app nascoste. */
     val protectHidden: Boolean = false,
+    /** Le app nascoste si trovano cercandole per nome (mai se sono protette dallo sblocco). */
+    val hiddenInSearch: Boolean = true,
     /** Usage Breaker: app che mostrano una pausa prima di aprirsi. */
     val breakerApps: Set<String> = emptySet(),
     /** Usage Breaker a promemoria: app per cui avvisare durante l'uso (vedi [UsageReminders]). */
