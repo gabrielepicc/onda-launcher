@@ -20,7 +20,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 | 1.3 | **Pulsante flottante in basso a destra** (equivalente del "Niagara Button"): tocco = apre un'app o una cartella popup; swipe su = seconda azione. Pressione lunga = "modifica azione del tocco" / "crea cartella popup". | ⬜ | P2 |
 | 1.4 | **Spazio vuoto sopra i preferiti pensato per il pollice**: il player compare sotto lo spazio vuoto e spinge giù i preferiti, così i comandi restano a portata. | 🟡 c'è la posizione della home; controllare che il player non sposti i preferiti fuori dalla zona del pollice | P2 |
 | 1.5 | **Tocco sull'ora = app Sveglia, tocco sulla data = foglio agenda** (eventi + meteo), non l'app Calendario. | ✅ 0.10 | P2 |
-| 1.6 | **Prossimo evento sotto la data** nell'orologio (anteprima del calendario, disattivabile), con priorità agli eventi non "tutto il giorno". | 🟡 c'è il blocco agenda; manca l'anteprima integrata nell'orologio e la priorità sugli eventi a orario | P2 |
+| 1.6 | **Prossimo evento sotto la data** nell'orologio (anteprima del calendario, disattivabile), con priorità agli eventi non "tutto il giorno". | ✅ prossimo evento sotto l'orologio, con gli eventi di tutto il giorno come etichette a parte | P2 |
 | 1.7 | **Sostituire l'orologio con un widget** ("Sostituisci orologio con widget") mantenendo lo stesso posto e la stessa posizione regolabile. | 🟡 si ottiene togliendo l'orologio e aggiungendo un widget; manca la voce diretta | P3 |
 
 ## 2. Alfabeto ed elenco app
@@ -50,7 +50,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 |---|---|---|---|
 | 4.1 | **Tasto Home sulla home = apre la ricerca** (quando lo swipe su è impostato sulla ricerca). | 🟡 `onHomePressed` esiste: verificare che apra la ricerca e non solo chiuda i pannelli | P2 |
 | 4.2 | **Swipe lungo vs scorrimento veloce**: uno scorrimento rapido dei preferiti non apre la ricerca; serve uno swipe lungo. Per la tendina, tenere fermo il dito prima di scorrere evita di aprirla. | 🟡 da tarare sul telefono (soglie di distanza e velocità) | P1 |
-| 4.3 | **Calcolatrice completa**: `abs`, `log`, `log10`, `fact`, `round(n, cifre)`, `floor`, `ceiling`, `min`, `max`, `random`, `sin/cos/tan` (radianti), `asin/acos` (gradi), `rad`, `deg`, costanti `pi` ed `e`, moltiplicazione implicita `2(1+3)`, modulo `%` come resto, confronti (`>`, `<`, `==`, `!=`) e logica (`&&`, `||`, `!`). | 🟡 solo + − × ÷ ^ e % come percentuale | P2 |
+| 4.3 | **Calcolatrice completa**: `abs`, `log`, `log10`, `fact`, `round(n, cifre)`, `floor`, `ceiling`, `min`, `max`, `random`, `sin/cos/tan` (radianti), `asin/acos` (gradi), `rad`, `deg`, costanti `pi` ed `e`, moltiplicazione implicita `2(1+3)`, modulo `%` come resto, confronti (`>`, `<`, `==`, `!=`) e logica (`&&`, `||`, `!`). | ✅ tutte le funzioni e le costanti; virgola decimale, argomenti separati da «;» o «, »; vero/falso come 1/0 | P2 |
 | 4.4 | **Suggerimenti web mentre si scrive** con motori Brave, Bing, DuckDuckGo, Google, Kagi, Perplexity, Startpage. | 🟡 c'è la scelta del motore (senza suggerimenti, che richiedono INTERNET). Aggiungere Brave, Bing, Kagi, Perplexity all'elenco: è solo un URL | P2 (motori) / bloccato (suggerimenti) |
 | 4.5 | **Comandi nascosti** scritti nella ricerca con "/" e confermati da un dialogo (es. screenshot trasparente, disattivare l'avviso "imposta come predefinito"). | ⬜ e in Onda "/" è già il prefisso delle impostazioni: usare un altro prefisso, es. `>` | P3 |
 | 4.6 | **Screenshot trasparente** della home (PNG senza sfondo, con timer di 1 secondo) per mostrare il proprio setup. | ⬜ | P3 |
@@ -75,7 +75,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 |---|---|---|---|
 | 7.1 | **Meteo**: condizioni attuali nell'orologio, previsioni orarie (24 h) e a 7 giorni nel foglio agenda; posizione attuale o fissa; °C/°F; aggiornamento ogni ~30 minuti. | ✅ 0.10 da Breezy Weather: temperatura nell'orologio, 24 ore e 7 giorni nel foglio agenda; località e unità si scelgono in Breezy Weather | P1 |
 | 7.2 | **Pile di widget**: massimo 4 widget, riordino dal menu della pila; su schermi larghi **due widget affiancati** (opzione "widget a due colonne"). | 🟡 manca la modalità a due colonne; verificare il limite | P3 |
-| 7.3 | **Filtro dei calendari** (scegliere quali calendari mostrare) e compleanni dei contatti. | ⬜ | P2 |
+| 7.3 | **Filtro dei calendari** (scegliere quali calendari mostrare) e compleanni dei contatti. | 🟡 filtro dei calendari fatto; mancano i compleanni dei contatti | P2 |
 | 7.4 | **Player**: copertina presa da quella della schermata di blocco; il player sparisce quando sparisce dalla tendina; tocco sul player = apre il brano in riproduzione; animazione al cambio brano. | 🟡 verificare l'animazione al cambio brano | P3 |
 
 ## 8. Icone e aspetto
@@ -181,7 +181,6 @@ Specifiche in `docs/fase8.md`. Niagara ha già il player con la copertina; Onda 
 
 ## Ordine proposto
 1. **P1 rimasti**: 4.2 taratura dei gesti (si fa sul telefono) · 9.1 ricollegamento dei widget al ripristino. Il resto dei P1 è nella 0.10.
-2. **P2**: 1.3 pulsante flottante · 1.5–1.6 foglio agenda e prossimo evento · 2.3–2.5 · 3.2–3.3 · 4.1 · 4.3–4.4 (motori) ·
-   5.1 · 7.3 · 8.1 · 8.4.
+2. **P2**: 1.3 pulsante flottante · 2.4 profilo di lavoro in pausa · 2.5 · 4.1 · 5.1 riepilogo vero · 7.3 compleanni · 8.1 · 8.4.
 3. **Bloccati**: i suggerimenti web (4.4), che richiedono INTERNET.
 4. **P3**: il resto.

@@ -724,7 +724,7 @@
     <string name="prefix_settings">System settings</string>
     <string name="prefix_play">Play music</string>
     <string name="prefix_spotify">Search in Spotify</string>
-    <string name="prefix_calc_example">e.g. =12*4</string>
+    <string name="prefix_calc_example">e.g. =2(3+4) · sqrt(16) · round(3.14159; 2) · 3&gt;2</string>
     <string name="prefix_contacts_example">e.g. @anna</string>
     <string name="prefix_settings_example">e.g. /wifi</string>
     <string name="prefix_play_example">e.g. p bohemian rhapsody</string>

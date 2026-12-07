@@ -14,7 +14,8 @@ nomi, icone o grafica di Niagara.
 - Correzioni piccole della stessa area: una sola PR, non una per correzione.
 - Branch sempre da `main` aggiornato; evita PR impilate (generano conflitti).
 - Risposte brevi: solo cosa è cambiato e cosa provare sul telefono.
-- Questo file resta sotto le 80 righe: i dettagli vanno in `docs/architecture.md`.
+- Questo file resta corto (circa 80 righe, si possono superare se serve): i dettagli vanno in `docs/architecture.md`.
+- Essere autonomi e propositivi: finito un lavoro, scegliere e fare il prossimo miglioramento utile senza aspettare.
 
 ## Regole non negoziabili
 - Niente Google Play Services, Firebase, analytics o pubblicità. Licenze delle dipendenze compatibili con GPLv3.
