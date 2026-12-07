@@ -569,6 +569,9 @@ internal fun SettingsScreen(
                 },
                 onChooseApp = { kind -> gestureAppPick = ArgPick(kind) { key -> onEdit { it.copy(doubleTapApp = key) } } },
             )
+            SwitchRow(stringResource(R.string.home_button_search), stringResource(R.string.home_button_search_sub), settings.homeButtonSearch) { v ->
+                onEdit { it.copy(homeButtonSearch = v) }
+            }
         }
 
         if (page == SettingsPage.GESTURES) Group(stringResource(R.string.section_gestures_fixed)) {

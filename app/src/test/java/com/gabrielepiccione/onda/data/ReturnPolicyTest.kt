@@ -119,4 +119,12 @@ class ReturnPolicyTest {
         assertEquals(0, EntryTiming.DELAY_DEFAULT)
         assertEquals(0, EntryTiming.delay(20))
     }
+
+    @Test
+    fun `tasto Home - chiude, poi sale in cima, poi apre la ricerca`() {
+        assertEquals(ReturnPolicy.HomePress.CLOSE, ReturnPolicy.homePress(somethingOpen = true, atTop = true, opensSearch = true))
+        assertEquals(ReturnPolicy.HomePress.SCROLL_TOP, ReturnPolicy.homePress(somethingOpen = false, atTop = false, opensSearch = true))
+        assertEquals(ReturnPolicy.HomePress.SEARCH, ReturnPolicy.homePress(somethingOpen = false, atTop = true, opensSearch = true))
+        assertEquals(ReturnPolicy.HomePress.SCROLL_TOP, ReturnPolicy.homePress(somethingOpen = false, atTop = true, opensSearch = false))
+    }
 }

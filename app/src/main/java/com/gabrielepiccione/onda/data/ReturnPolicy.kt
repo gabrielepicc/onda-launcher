@@ -25,6 +25,19 @@ object ReturnPolicy {
      */
     fun isHomePress(action: String?, stoppedSinceResume: Boolean): Boolean = action == ACTION_MAIN && !stoppedSinceResume
 
+    /** Cosa fa il tasto Home con il launcher già aperto. */
+    enum class HomePress { CLOSE, SCROLL_TOP, SEARCH }
+
+    /**
+     * Prima chiude ciò che è aperto, poi riporta in cima; già in cima e con [opensSearch] apre la ricerca,
+     * così un secondo tocco su Home porta a cercare (come lo swipe in su).
+     */
+    fun homePress(somethingOpen: Boolean, atTop: Boolean, opensSearch: Boolean): HomePress = when {
+        somethingOpen -> HomePress.CLOSE
+        !atTop || !opensSearch -> HomePress.SCROLL_TOP
+        else -> HomePress.SEARCH
+    }
+
     /** MAIN dopo uno stop: si torna da un'app (swipe verso l'alto), il sistema riattiva il launcher solo a fine gesto. */
     fun isReturnFromApp(action: String?, stoppedSinceResume: Boolean): Boolean = action == ACTION_MAIN && stoppedSinceResume
 

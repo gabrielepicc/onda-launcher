@@ -349,6 +349,8 @@ data class Settings(
     val suggestionsDismissed: Set<String> = emptySet(),
     val swipeDown: GestureAction = GestureAction.SEARCH,
     val swipeUp: GestureAction = GestureAction.SEARCH,
+    /** Tasto Home con la home già in cima e nulla di aperto: apre la ricerca. */
+    val homeButtonSearch: Boolean = true,
     val hideStatusBar: Boolean = false,
     val hideAlphabet: Boolean = false,
     /** Dimensione delle lettere dell'alfabeto rispetto a quella normale. */

@@ -1251,4 +1251,6 @@
     <string name="home_density_compact">Compatta</string>
     <string name="dev_large_text">Prova testo grande (1,3×)</string>
     <string name="dev_large_text_sub">Mostra ogni schermata con il carattere di sistema ingrandito 1,3 volte, per trovare testi tagliati o sovrapposti</string>
+    <string name="home_button_search">Il tasto Home apre la ricerca</string>
+    <string name="home_button_search_sub">Con la home già in cima e nulla di aperto, premere di nuovo Home apre la ricerca</string>
 </resources>

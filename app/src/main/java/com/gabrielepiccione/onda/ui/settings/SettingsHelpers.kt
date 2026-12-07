@@ -134,6 +134,7 @@ internal val SETTING_ENTRIES = listOf(
     SettingEntry(R.string.section_gestures_custom, SettingsPage.GESTURES, R.string.kw_gestures),
     SettingEntry(R.string.section_gestures_fixed, SettingsPage.GESTURES, R.string.kw_gestures),
     SettingEntry(R.string.open_animation, SettingsPage.GESTURES, R.string.kw_gestures),
+    SettingEntry(R.string.home_button_search, SettingsPage.GESTURES, R.string.kw_gestures),
     SettingEntry(R.string.haptics, SettingsPage.GESTURES, R.string.kw_haptics),
     SettingEntry(R.string.section_plug_play, SettingsPage.APPS, R.string.kw_apps),
     SettingEntry(R.string.section_breaker, SettingsPage.WELLBEING, R.string.kw_wellbeing),

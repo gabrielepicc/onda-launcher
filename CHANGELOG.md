@@ -4,6 +4,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Tasto Home**: con il launcher aperto il primo tocco chiude ciò che è aperto, il secondo riporta in cima e, se sei già in cima, apre la ricerca (Impostazioni → Gesti → «Il tasto Home apre la ricerca», attivo di default).
 - **Calcolatrice completa nella ricerca**: funzioni (abs, sqrt, log, log10, fact, round, floor, ceiling, min, max, random, sin, cos, tan, asin, acos, rad, deg), costanti pi/π ed e, moltiplicazione implicita (`2(1+3)`, `2pi`), `%` come resto (`10%3`) o percentuale (`200+10%`), confronti e logica (vero = 1, falso = 0). Virgola decimale all'italiana; gli argomenti si separano con «;» o con virgola e spazio. Nomi di app come «Max» o «covid-19» non diventano calcoli; le costanti da sole valgono solo con il prefisso «=».
 - **Screenshot automatici delle schermate**: test con Robolectric e Roborazzi (solo nei test, nessuna dipendenza nell'app) che fotografano popup e preferiti in tema scuro, chiaro, con carattere 1,3 e su sfondo chiaro; la CI pubblica le immagini (artefatto `screenshots`), così ogni modifica grafica si controlla senza telefono.
 - **Leggibilità automatica in home**: su uno sfondo dello stesso tono del testo il velo sale fino a 0,45 e si accende da sola l'ombra del testo (scura sotto il testo chiaro, chiara sotto quello scuro); l'anteprima delle notifiche ora usa l'ombra come i nomi delle app.
