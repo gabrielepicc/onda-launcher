@@ -114,8 +114,7 @@ dependencies {
 // lo scarica invece Gradle una volta sola, con la sua cache, e Robolectric lavora offline.
 val robolectricAndroid: Configuration by configurations.creating
 dependencies {
-    // Android 14 per i test (@Config sdk = 34) e Android 15 (compileSdk), che Robolectric carica sempre per le risorse
-    robolectricAndroid("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    // Android 15 (= compileSdk): Robolectric lo carica comunque per le risorse, i test usano @Config(sdk = [35])
     robolectricAndroid("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
 }
 val robolectricJars = tasks.register<Copy>("robolectricJars") {

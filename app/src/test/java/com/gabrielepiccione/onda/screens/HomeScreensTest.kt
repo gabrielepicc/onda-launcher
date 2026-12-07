@@ -24,7 +24,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Screenshot di home e popup in ogni variante (tema, carattere 1,3, sfondo chiaro). */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w393dp-h852dp-xxhdpi")
+@Config(sdk = [35], qualifiers = "w393dp-h852dp-xxhdpi")
 class HomeScreensTest(private val variant: ScreenshotKit.Variant) {
     @get:Rule val rule = createComposeRule()
 
