@@ -113,7 +113,11 @@ dependencies {
 // Robolectric scarica Android in esecuzione, un file per test in parallelo (e Maven Central risponde 429):
 // lo scarica invece Gradle una volta sola, con la sua cache, e Robolectric lavora offline.
 val robolectricAndroid: Configuration by configurations.creating
-dependencies { robolectricAndroid("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7") }
+dependencies {
+    // Android 14 per i test (@Config sdk = 34) e Android 15 (compileSdk), che Robolectric carica sempre per le risorse
+    robolectricAndroid("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricAndroid("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
+}
 val robolectricJars = tasks.register<Copy>("robolectricJars") {
     from(robolectricAndroid)
     into(layout.buildDirectory.dir("robolectric-jars"))
