@@ -349,7 +349,7 @@ fun AppQuickPopup(
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(app.label, color = colors.onWallpaper, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(R.string.popup_open_app), color = colors.onWallpaperMuted, style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.popup_open_app), color = colors.onWallpaperMuted, style = MaterialTheme.typography.labelMedium)
                     }
                 }
                 // Tutte le altre azioni in un solo menu, sulla riga dell'intestazione

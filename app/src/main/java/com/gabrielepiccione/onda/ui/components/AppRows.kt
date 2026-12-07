@@ -29,7 +29,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -48,18 +47,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -77,7 +67,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -261,11 +250,15 @@ fun FavoriteRow(
                     if (listStyle.align == HAlign.CENTER) Modifier.weight(1f, fill = false) else Modifier.weight(1f),
                     horizontalAlignment = if (listStyle.align == HAlign.CENTER) Alignment.CenterHorizontally else Alignment.Start,
                 ) {
+                    val nameSize by animateFloatAsState(if (latest != null) NAME_SP_WITH_NOTIFICATION else NAME_SP, Motion.enter(250), label = "nameSize")
                     if (!(hideName && showIcon)) {
                         Text(
                             text = app.label,
                             color = colors.onWallpaper,
-                            style = (if (latest != null) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall).copy(
+                            // Con una notifica il nome si rimpicciolisce con un passaggio morbido, senza saltare
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontSize = nameSize.sp,
+                                lineHeight = (nameSize * NAME_LINE_HEIGHT).sp,
                                 fontWeight = FontWeight(listStyle.weight.coerceIn(100, 900)),
                                 letterSpacing = listStyle.letterSpacingEm.em,
                                 shadow = shadow,
@@ -452,3 +445,8 @@ fun AppListRow(
         }
     }
 }
+
+/** Nome delle app nei preferiti: grande da solo, più piccolo con l'anteprima di una notifica sotto. */
+private const val NAME_SP = 24f
+private const val NAME_SP_WITH_NOTIFICATION = 16f
+private const val NAME_LINE_HEIGHT = 1.25f

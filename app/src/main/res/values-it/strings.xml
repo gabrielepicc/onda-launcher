@@ -12,7 +12,7 @@
     <string name="move_down">Sposta giù</string>
     <string name="folder_add_widget">Aggiungi widget alla cartella</string>
     <string name="widget">Widget</string>
-    <string name="folder_delete">Elimina cartella (le app restano in home)</string>
+    <string name="folder_delete">Elimina cartella</string>
     <string name="folder_rename">Rinomina cartella</string>
     <string name="move_to_folder">Sposta in cartella</string>
     <string name="folder_new_ellipsis">+ Nuova cartella…</string>
@@ -1060,7 +1060,7 @@
         <item quantity="other">%d notifiche</item>
     </plurals>
     <string name="search_most_used">Usate di frequente</string>
-    <string name="search_prefix_tip">= per calcolare · @ per i contatti · / per le impostazioni</string>
+    <string name="search_prefix_tip">= calcolo · @ contatti · / impostazioni</string>
     <string name="search_suggestions_title">Suggerimenti</string>
     <string name="search_suggestions">Suggerimenti nella ricerca</string>
     <string name="search_suggestions_none">Nessuno</string>
@@ -1242,4 +1242,6 @@
     <string name="folder_add_shortcut_sub">Un\'azione di un\'app, come «Nuovo messaggio»</string>
     <string name="folder_remove_entry">Togli %1$s dalla cartella</string>
     <string name="folder_widget_of">Widget di %1$s</string>
+    <string name="folder_delete_sub">Le app restano in home</string>
+    <string name="delete">Elimina</string>
 </resources>
