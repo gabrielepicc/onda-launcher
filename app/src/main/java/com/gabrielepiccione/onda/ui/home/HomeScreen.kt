@@ -84,6 +84,7 @@ import com.gabrielepiccione.onda.data.FolderIcons
 import com.gabrielepiccione.onda.util.HapticEvent
 import com.gabrielepiccione.onda.util.LocalOndaHaptics
 import com.gabrielepiccione.onda.ui.theme.*
+import com.gabrielepiccione.onda.util.ReadabilityVeil
 import com.gabrielepiccione.onda.ui.components.*
 import com.gabrielepiccione.onda.ui.drawer.*
 import com.gabrielepiccione.onda.ui.search.*
@@ -844,6 +845,8 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     LaunchedEffect(blocks, editing) { if (editing != null && editing !in blocks) editing = null }
 
     val dimColor = if (colors.dark) Color.Black else Color.White
+    // Velo scelto dall'utente, alzato da solo quando lo sfondo ha lo stesso tono del testo
+    val homeDim = ReadabilityVeil.homeAlpha(settings.wallpaperDim, rememberWallpaperLuminance(), colors.dark)
     Box(Modifier.fillMaxSize()) {
         if (settings.showReturnTimes) {
             val returnTimes by vm.returnTimes.collectAsStateWithLifecycle()
@@ -874,7 +877,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
             Modifier
                 .matchParentSize()
                 .graphicsLayer { alpha = if (entryPending) 0f else entry.value }
-                .background(dimColor.copy(alpha = settings.wallpaperDim)),
+                .background(dimColor.copy(alpha = homeDim)),
         )
 
         val bars = WindowInsets.systemBars.asPaddingValues()

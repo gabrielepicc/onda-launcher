@@ -78,6 +78,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.gabrielepiccione.onda.data.AppInfo
 import com.gabrielepiccione.onda.data.HAlign
+import com.gabrielepiccione.onda.data.HomeDensity
+import androidx.compose.foundation.layout.heightIn
 import com.gabrielepiccione.onda.data.NotificationItem
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -211,7 +213,8 @@ fun FavoriteRow(
                         onLongClick()
                     },
                 )
-                .padding(horizontal = 12.dp, vertical = 10.dp)
+                .heightIn(min = HomeDensity.MIN_TOUCH_DP.dp)
+                .padding(horizontal = 12.dp, vertical = LocalHomeDensity.current.verticalPaddingDp.dp)
                 .animateContentSize(Motion.bouncy())
         ) {
             val listStyle = LocalListStyle.current
@@ -243,7 +246,7 @@ fun FavoriteRow(
                             )
                         }
                     }
-                    Spacer(Modifier.width(18.dp))
+                    Spacer(Modifier.width(LocalHomeDensity.current.iconGapDp.dp))
                 }
                 // Nome dell'app e, accanto all'icona, l'anteprima dell'ultima notifica
                 Column(
@@ -329,12 +332,13 @@ fun PinnedShortcutRow(
                 },
             )
             .semantics { contentDescription = label }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .heightIn(min = HomeDensity.MIN_TOUCH_DP.dp)
+            .padding(horizontal = 12.dp, vertical = LocalHomeDensity.current.verticalPaddingDp.dp),
     ) {
         if (showIcon) {
             if (icon != null) Image(icon, null, Modifier.size(44.dp * iconScale))
             else Box(Modifier.size(44.dp * iconScale).clip(CircleShape).background(colors.accentContainer))
-            Spacer(Modifier.width(18.dp))
+            Spacer(Modifier.width(LocalHomeDensity.current.iconGapDp.dp))
         }
         if (!(hideName && showIcon)) {
             Text(

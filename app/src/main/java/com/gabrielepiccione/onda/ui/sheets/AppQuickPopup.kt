@@ -95,6 +95,7 @@ import com.gabrielepiccione.onda.ui.components.actionIcon
 import com.gabrielepiccione.onda.data.NotificationItem
 import com.gabrielepiccione.onda.data.WidgetManager
 import com.gabrielepiccione.onda.ui.components.AppIcon
+import com.gabrielepiccione.onda.ui.components.relativeTime
 import com.gabrielepiccione.onda.ui.components.HostedWidget
 import com.gabrielepiccione.onda.ui.theme.LocalOndaColors
 
@@ -342,14 +343,22 @@ fun AppQuickPopup(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(16.dp))
-                        .clickable { onOpenApp(); dismiss() }
+                        // L'intestazione apre l'app: lo dice il lettore di schermo, senza una riga di testo in più
+                        .clickable(onClickLabel = stringResource(R.string.popup_open_app)) { onOpenApp(); dismiss() }
                         .padding(horizontal = 8.dp, vertical = 8.dp),
                 ) {
                     AppIcon(app, 40.dp, themedIcons)
                     Spacer(Modifier.width(12.dp))
                     Column {
                         Text(app.label, color = colors.onWallpaper, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(stringResource(R.string.popup_open_app), color = colors.onWallpaperMuted, style = MaterialTheme.typography.labelMedium)
+                        // Sotto il nome, solo un'informazione utile: da quanto è arrivata l'ultima notifica
+                        notifications.maxOfOrNull { it.postTime }?.let { last ->
+                            Text(
+                                stringResource(R.string.popup_last_notification, relativeTime(last)),
+                                color = colors.onWallpaperMuted,
+                                style = MaterialTheme.typography.labelMedium,
+                            )
+                        }
                     }
                 }
                 // Tutte le altre azioni in un solo menu, sulla riga dell'intestazione

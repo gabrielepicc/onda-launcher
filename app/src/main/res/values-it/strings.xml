@@ -516,6 +516,7 @@
     <string name="alphabet_height_top">In alto</string>
     <string name="alphabet_height_custom">Personalizzata</string>
     <string name="popup_open_app">Apri l\'app</string>
+    <string name="popup_last_notification">Ultima notifica: %1$s</string>
     <string name="popup_section_notifications">Notifiche</string>
     <string name="popup_section_shortcuts">Scorciatoie</string>
     <string name="popup_section_related">App correlate</string>
@@ -1244,4 +1245,10 @@
     <string name="folder_widget_of">Widget di %1$s</string>
     <string name="folder_delete_sub">Le app restano in home</string>
     <string name="delete">Elimina</string>
+    <string name="home_density">Densità delle righe</string>
+    <string name="home_density_spacious">Ariosa</string>
+    <string name="home_density_normal">Normale</string>
+    <string name="home_density_compact">Compatta</string>
+    <string name="dev_large_text">Prova testo grande (1,3×)</string>
+    <string name="dev_large_text_sub">Mostra ogni schermata con il carattere di sistema ingrandito 1,3 volte, per trovare testi tagliati o sovrapposti</string>
 </resources>

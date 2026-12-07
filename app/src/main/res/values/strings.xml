@@ -516,6 +516,7 @@
     <string name="alphabet_height_top">Top</string>
     <string name="alphabet_height_custom">Custom</string>
     <string name="popup_open_app">Open app</string>
+    <string name="popup_last_notification">Last notification: %1$s</string>
     <string name="popup_section_notifications">Notifications</string>
     <string name="popup_section_shortcuts">Shortcuts</string>
     <string name="popup_section_related">Related apps</string>
@@ -1244,4 +1245,10 @@
     <string name="folder_widget_of">Widget of %1$s</string>
     <string name="folder_delete_sub">The apps stay on the home</string>
     <string name="delete">Delete</string>
+    <string name="home_density">Row density</string>
+    <string name="home_density_spacious">Airy</string>
+    <string name="home_density_normal">Normal</string>
+    <string name="home_density_compact">Compact</string>
+    <string name="dev_large_text">Test large text (1.3×)</string>
+    <string name="dev_large_text_sub">Shows every screen with the system font scaled 1.3 times, to spot cut or overlapping text</string>
 </resources>

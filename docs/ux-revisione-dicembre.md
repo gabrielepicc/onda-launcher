@@ -52,10 +52,18 @@ Legenda gravità: 🔴 si vede rotto · 🟠 rende l'uso più difficile · 🟡 
 | T5 | 🔴 | Editor delle automazioni (e dei profili): la barra Elimina / Annulla / Salva usciva dal bordo in basso, si vedeva solo un pezzo di «Salva». La finestra del dialogo si adattava al contenuto ed era più alta dello spazio visibile. | Nuovo `FullScreenDialog`: la finestra occupa esattamente lo spazio tra barra di stato e barra di navigazione e si restringe con la tastiera; la barra delle azioni resta intera. | questa |
 | T4 | 🟠 | Nel menu della cartella non si potevano aggiungere app né scorciatoie; i widget erano righe tutte uguali senza indicare l'app. | «Aggiungi app» (scelta multipla con ricerca), «Aggiungi una scorciatoia», × per togliere; ogni widget ha icona e nome della sua app; gruppi in ordine (Cartella → App e scorciatoie → Widget → Comportamento → Elimina). | #121 |
 
-## Da fare (servono gli screenshot del telefono o una decisione)
+## Seconda passata (fatta)
 
-- **Home densa come Niagara**: interlinea e dimensione delle icone dei preferiti da tarare sul telefono (oggi 44 dp × scala).
-- **Popup**: valutare di togliere il sottotitolo «Apri l'app» (l'intera intestazione è già toccabile) e di mostrare l'ora dell'ultima notifica nell'intestazione.
-- **Impostazioni**: `SettingsScreen.kt` supera le 1600 righe; va diviso per pagina (regola del progetto) prima della prossima passata grafica.
-- **Contrasto automatico**: misurare la luminosità dello sfondo e regolare il velo di home e ricerca invece di un valore fisso.
-- **Verifica a scala carattere 1,3** di tutte le schermate con screenshot.
+| # | Area | Prima | Dopo |
+|---|------|-------|------|
+| D1 | Home | Righe dei preferiti con 10 dp sopra e sotto e 18 dp tra icona e nome: poche app in vista. | Impostazioni → Home → «Densità delle righe»: Ariosa (l'aspetto di prima), **Normale** (predefinita, 6 dp / 16 dp), Compatta (3 dp / 14 dp). La riga non scende mai sotto i 48 dp di tocco (`data/HomeDensity.kt` + test). |
+| D2 | Popup | Sotto il nome dell'app «Apri l'app», ripetuto e senza informazione. | Tolto: l'intestazione resta toccabile e lo dice al lettore di schermo; al suo posto, solo se ci sono notifiche, «Ultima notifica: 2 min». |
+| D3 | Notifiche | Azioni nell'ordine dell'app, tutte con lo stesso peso; «Rispondi» per ultimo e spesso tagliato fuori dalla riga. | «Rispondi» per primo, pieno col colore primario e con l'icona; le azioni dell'app (Segna come letto, Silenzia…) a contorno, più leggere. Vale per popup, home e pannello dell'app. |
+| D4 | Impostazioni | `SettingsScreen.kt` di 1635 righe. | Diviso: pagine Stile, Orologio, Testo, Icone (`SettingsLookPages.kt`), pagina Home (`SettingsHomePage.kt`), elenco pagine, voci cercabili e righe di supporto (`SettingsHelpers.kt`). Il file principale scende a circa 1050 righe. |
+| D5 | Contrasto | Velo della ricerca fisso (0,6) e velo della home solo quello scelto a mano. | Velo regolato sulla luminosità del colore principale dello sfondo (Android 8.1+): ricerca tra 0,4 e 0,75 a seconda di quanto lo sfondo somiglia al testo; la home alza il velo scelto (fino a 0,3) solo se lo sfondo ha lo stesso tono del testo (`util/ReadabilityVeil.kt` + test). Senza informazioni sullo sfondo resta il comportamento di prima. |
+| D6 | Testo grande | Nessun modo di provare la scala 1,3 senza cambiare le impostazioni di sistema. | Misure di sviluppo (7 tocchi sulla versione) → «Prova testo grande (1,3×)»: tutta Onda si mostra come con il carattere di sistema ingrandito, per controllare ogni schermata sul telefono. |
+
+## Da fare
+
+- **Verifica a scala carattere 1,3** schermata per schermata con la nuova prova (D6) e screenshot: serve il telefono.
+- Dividere anche le pagine Alfabeto, Gesti, Benessere e App di `SettingsScreen.kt` (usano gli stati dei selettori condivisi: vanno spostati con loro).

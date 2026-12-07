@@ -364,6 +364,10 @@ data class Settings(
     val hideFavoriteNames: Boolean = false,
     /** Immagini nelle notifiche: miniatura accanto al testo, solo nel popup o mai. */
     val notificationImages: NotificationImages = NotificationImages.THUMBNAIL,
+    /** Quanto sono fitte le righe dei preferiti in home. */
+    val homeDensity: HomeDensity = HomeDensity.NORMAL,
+    /** Misure di sviluppo: forza il testo a 1,3× per controllare le schermate con il carattere grande. */
+    val devLargeText: Boolean = false,
     val iconSize: Float = 1f,
     /** Ordine dei blocchi della home (vedi [HomeBlocks]). */
     val homeLayout: List<String> = emptyList(),
