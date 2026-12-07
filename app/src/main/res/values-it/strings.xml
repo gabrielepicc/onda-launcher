@@ -1253,4 +1253,7 @@
     <string name="dev_large_text_sub">Mostra ogni schermata con il carattere di sistema ingrandito 1,3 volte, per trovare testi tagliati o sovrapposti</string>
     <string name="home_button_search">Il tasto Home apre la ricerca</string>
     <string name="home_button_search_sub">Con la home già in cima e nulla di aperto, premere di nuovo Home apre la ricerca</string>
+    <string name="hidden_in_search">Trova le app nascoste cercandole</string>
+    <string name="hidden_in_search_sub">Scrivendo il nome nella ricerca compaiono lo stesso</string>
+    <string name="hidden_in_search_protected">Le app nascoste protette non compaiono mai nella ricerca</string>
 </resources>

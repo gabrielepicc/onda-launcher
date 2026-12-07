@@ -767,6 +767,13 @@ internal fun SettingsScreen(
             SwitchRow(stringResource(R.string.protect_hidden), stringResource(R.string.protect_hidden_sub), settings.protectHidden) { v ->
                 if (!v) actions.authenticate { onEdit { it.copy(protectHidden = false) } } else onEdit { it.copy(protectHidden = true) }
             }
+            if (settings.protectHidden) {
+                SettingsSupporting(stringResource(R.string.hidden_in_search_protected))
+            } else {
+                SwitchRow(stringResource(R.string.hidden_in_search), stringResource(R.string.hidden_in_search_sub), settings.hiddenInSearch) { v ->
+                    onEdit { it.copy(hiddenInSearch = v) }
+                }
+            }
             if (settings.protectHidden && !hiddenUnlocked && hiddenApps.isNotEmpty()) {
                 FilledTonalButton(onClick = { actions.authenticate { hiddenUnlocked = true } }) { Text(stringResource(R.string.protect_show_hidden)) }
                 return@Group
