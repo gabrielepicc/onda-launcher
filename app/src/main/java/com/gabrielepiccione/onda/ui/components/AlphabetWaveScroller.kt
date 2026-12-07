@@ -109,7 +109,7 @@ fun AlphabetWaveScroller(
     Canvas(
         modifier
             .fillMaxHeight()
-            .width(maxOf(hotAreaWidth, if (showLetters) 36.dp else 28.dp))
+            .width(AlphabetLayout.hotWidthDp(hotAreaWidth.value.toInt(), showLetters).dp)
             .pointerInput(letters.size, maxLetterStep) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
