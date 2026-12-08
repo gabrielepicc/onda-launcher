@@ -339,23 +339,38 @@ class SettingsRepository(context: Context) {
 
     // --- Backup ---
 
-    /** JSON delle impostazioni, senza i widget (gli id sono validi solo su questo dispositivo). */
-    fun exportJson(): String = SettingsCodec.encode(
+    /**
+     * JSON delle impostazioni. I widget restano dove sono, con [providers] (id → widget che era) per ricrearli
+     * al ripristino su un altro telefono: gli id da soli valgono solo qui.
+     */
+    fun exportJson(providers: Map<Int, String> = emptyMap()): String = SettingsCodec.encode(
         PinnedShortcuts.forBackup(current).copy(
-            widgetIds = emptyList(),
-            widgetStacks = emptyList(),
             autoBackupUri = "",
             autoBackupLastDay = "",
-            appWidgets = emptyMap(),
-            appPopups = AppPopups.forBackup(current.appPopups),
-            folders = current.folders.mapValues { (_, f) -> f.copy(widgets = emptyList()) },
+            widgetProviders = providers.filterKeys { it in WidgetRestore.referencedIds(current) },
+            pendingWidgets = emptyMap(),
         ),
         prettyPrint = true,
     )
 
-    /** Importa un backup (formato attuale o di Onda 0.2/0.3). I widget presenti restano. */
+    /**
+     * Importa un backup (formato attuale o di Onda 0.2/0.3). Con i widget salvati (backup recenti) la disposizione
+     * dei widget viene dal backup, in attesa di essere ricollegata ([WidgetRestore]); nei backup vecchi restano
+     * i widget di questo telefono.
+     */
     fun importJson(json: String): Boolean {
         val parsed = runCatching { SettingsCodec.decode(json) }.getOrNull() ?: return false
+        if (parsed.widgetProviders.isNotEmpty()) {
+            edit { now ->
+                WidgetRestore.toPlaceholders(PinnedShortcuts.forRestore(parsed, now)).copy(
+                    autoBackupUri = now.autoBackupUri,
+                    autoBackupLastDay = now.autoBackupLastDay,
+                    onboardingDone = true,
+                    welcomeDone = true,
+                )
+            }
+            return true
+        }
         edit { now ->
             PinnedShortcuts.forRestore(parsed, now).copy(
                 widgetIds = now.widgetIds,

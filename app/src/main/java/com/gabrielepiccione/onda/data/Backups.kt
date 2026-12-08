@@ -3,6 +3,7 @@
 package com.gabrielepiccione.onda.data
 
 import android.content.Context
+import android.os.Process
 import android.net.Uri
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -28,8 +29,17 @@ object Backups {
         return result
     }
 
+    /** Per ogni widget in uso, il widget che è: serve a ricrearlo al ripristino. */
+    private fun widgetProviders(context: Context, s: Settings): Map<Int, String> {
+        val widgets = WidgetManager(context)
+        val me = Process.myUserHandle()
+        return WidgetRestore.referencedIds(s).mapNotNull { id ->
+            widgets.infoFor(id)?.let { info -> id to WidgetRestore.providerKey(info.provider.flattenToString(), info.profile != me) }
+        }.toMap()
+    }
+
     fun write(context: Context, settings: SettingsRepository, output: OutputStream) {
-        val json = BackupArchive.toPortable(settings.exportJson(), context.filesDir.absolutePath)
+        val json = BackupArchive.toPortable(settings.exportJson(widgetProviders(context, settings.current)), context.filesDir.absolutePath)
         BackupArchive.write(output, json, resources(context))
     }
 

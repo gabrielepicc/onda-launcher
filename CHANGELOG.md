@@ -5,6 +5,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 ## [Non rilasciato]
 - **Correzione: ritorno da un'app**: con la navigazione a gesti, tornando alla home si apriva a volte la ricerca invece dei preferiti (il sistema riattiva il launcher prima del segnale di Home, che sembrava un secondo tocco). Ora la ricerca si apre solo se la home era già davanti e ferma da almeno un secondo e mezzo.
+- **Backup con i widget**: il backup ricorda quali widget c'erano (home, pile, cartelle, pannelli e popup delle app, luci di casa) e al ripristino Onda li ricrea al loro posto. Android chiede il consenso per collegarli: con «Consenti sempre» basta una volta. I widget di app non installate spariscono; la configurazione interna di ogni widget va rifatta. I vecchi backup si ripristinano come prima.
 - **Profilo di lavoro in pausa**: le sue app restano in elenco ma in grigio, con l'etichetta «Lavoro · in pausa»; toccandone una Android chiede di riattivare il profilo. L'elenco si aggiorna subito alla pausa e alla ripresa.
 - **App nascoste e ricerca**: con «Proteggi le app nascoste» attivo la ricerca non le mostra più (prima comparivano scrivendone il nome, aggirando lo sblocco). Senza protezione si sceglie con «Trova le app nascoste cercandole» (Impostazioni → App).
 - **Tasto Home**: con il launcher aperto il primo tocco chiude ciò che è aperto, il secondo riporta in cima e, se sei già in cima, apre la ricerca (Impostazioni → Gesti → «Il tasto Home apre la ricerca», attivo di default).

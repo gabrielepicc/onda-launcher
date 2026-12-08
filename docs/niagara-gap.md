@@ -93,7 +93,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 
 | # | Comportamento di Niagara | Onda oggi | Priorità |
 |---|---|---|---|
-| 9.1 | **Backup completo** in un unico file: preferiti, icone scelte, cartelle, nomi rinominati, impostazioni, temi e **widget** (ricollegati al ripristino; la loro configurazione interna va rifatta). Pulsante "Condividi backup". | 🟡 0.10 file unico con impostazioni, immagini delle icone e font, più condivisione; manca il ricollegamento dei widget | P1 |
+| 9.1 | **Backup completo** in un unico file: preferiti, icone scelte, cartelle, nomi rinominati, impostazioni, temi e **widget** (ricollegati al ripristino; la loro configurazione interna va rifatta). Pulsante "Condividi backup". | ✅ file unico con impostazioni, icone, font e widget: al ripristino i widget si ricreano e si ricollegano (con «Consenti sempre» basta un consenso); la loro configurazione interna va rifatta | P1 |
 | 9.2 | **Integrazione con KLWP/KWGT**: il launcher pubblica variabili (schermata attuale, evento visibile, player visibile, colori della palette) per sfocare lo sfondo o mostrare elementi solo nella home; un link `onda://agenda` apre il foglio agenda. | ⬜ | P3 |
 | 9.3 | **Avviso "imposta come launcher predefinito"** quando non lo è, disattivabile. | 🟡 verificare | P3 |
 
@@ -180,7 +180,7 @@ Specifiche in `docs/fase8.md`. Niagara ha già il player con la copertina; Onda 
   stili di icone generati, contatti nell'alfabeto, Plug & Play nei preferiti, Spazio privato.
 
 ## Ordine proposto
-1. **P1 rimasti**: 4.2 taratura dei gesti (si fa sul telefono) · 9.1 ricollegamento dei widget al ripristino. Il resto dei P1 è nella 0.10.
+1. **P1 rimasti**: 4.2 taratura dei gesti (si fa sul telefono). Il resto dei P1 è nella 0.10.
 2. **P2**: 1.3 pulsante flottante · 5.1 riepilogo vero · 7.3 compleanni · 8.1 · 8.4.
 3. **Bloccati**: i suggerimenti web (4.4), che richiedono INTERNET.
 4. **P3**: il resto.
