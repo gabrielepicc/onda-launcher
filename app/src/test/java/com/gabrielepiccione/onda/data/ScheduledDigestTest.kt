@@ -26,6 +26,17 @@ class ScheduledDigestTest {
     }
 
     @Test
+    fun `chiamate, sveglie e conversazioni arrivano subito`() {
+        val s = Settings(digestApps = setOf("app"))
+        assertFalse(ScheduledDigest.shouldHold("app", "onda", false, false, s, category = "call"))
+        assertFalse(ScheduledDigest.shouldHold("app", "onda", false, false, s, category = "alarm"))
+        assertTrue(ScheduledDigest.shouldHold("app", "onda", false, false, s, category = "promo"))
+        assertFalse(ScheduledDigest.shouldHold("app", "onda", false, false, s, conversation = true))
+        assertTrue(ScheduledDigest.shouldHold("app", "onda", false, false, s.copy(digestExcludeConversations = false), conversation = true))
+        assertEquals("13:00", ScheduledDigest.nextDeliveryLabel(at(8, 9), three))
+    }
+
+    @Test
     fun `prossima consegna, anche il giorno dopo`() {
         assertEquals(at(8, 13), ScheduledDigest.nextDelivery(at(8, 9, 30), three))
         assertEquals(at(9, 8), ScheduledDigest.nextDelivery(at(8, 19), three))

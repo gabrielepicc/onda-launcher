@@ -4,6 +4,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Riepilogo programmato, eccezioni**: chiamate, sveglie, promemoria e navigazione non si trattengono mai; nuova opzione «Le conversazioni arrivano subito» (attiva) per i messaggi delle chat; nelle impostazioni si vede l'ora della prossima consegna.
 - **Riepilogo programmato delle notifiche**: scegli le app meno urgenti; le loro notifiche escono dalla tendina e arrivano tutte insieme in un'unica notifica 2 o 3 volte al giorno (9 e 18, oppure 8, 13 e 19). Toccandola si apre l'elenco per app: tocco su una notifica per aprirla, «Svuota» per ripartire. Tutto resta sul telefono. Android suona prima che Onda possa trattenerle: per il silenzio completo rendi silenziose quelle app nelle impostazioni di sistema (Onda trattiene anche le silenziose).
 - **Colori fedeli allo sfondo**: con i colori dinamici, se il colore proposto da Android non viene dallo sfondo (alcuni telefoni usano un blu fisso) Onda ricava la palette dallo sfondo. Si spegne da Impostazioni → Stile.
 - **Icone scelte a mano ricordate per icon pack**: cambiando pack le icone scelte con quello vecchio si mettono da parte e tornano quando si torna a quel pack (anche applicando un tema salvato). Le immagini scelte dalla galleria restano in ogni pack.

@@ -26,6 +26,7 @@ import com.gabrielepiccione.onda.ui.components.AppMultiPickerDialog
 import com.gabrielepiccione.onda.ui.components.ChoiceRow
 import com.gabrielepiccione.onda.ui.components.SwitchRow
 import com.gabrielepiccione.onda.ui.theme.LocalOndaColors
+import java.time.ZonedDateTime
 
 /**
  * Riepilogo programmato: quali app trattenere, quante consegne al giorno, le notifiche silenziose e l'elenco di
@@ -68,12 +69,18 @@ internal fun DigestSettings(
                 },
                 settings.digestTimesPerDay,
             ) { v -> onEdit { it.copy(digestTimesPerDay = v) } }
+            SwitchRow(stringResource(R.string.digest_conversations), stringResource(R.string.digest_conversations_sub), settings.digestExcludeConversations) { v ->
+                onEdit { it.copy(digestExcludeConversations = v) }
+            }
             SwitchRow(stringResource(R.string.digest_silent), stringResource(R.string.digest_silent_sub), settings.digestIncludeSilent) { v ->
                 onEdit { it.copy(digestIncludeSilent = v) }
             }
+            val next = remember(settings.digestTimesPerDay, held.size) {
+                ScheduledDigest.nextDeliveryLabel(ZonedDateTime.now(), ScheduledDigest.slots(settings.digestTimesPerDay))
+            }
             SettingsItem(
                 stringResource(R.string.digest_open),
-                pluralStringResource(R.plurals.digest_title, held.size, held.size),
+                pluralStringResource(R.plurals.digest_title, held.size, held.size) + " · " + stringResource(R.string.digest_next, next),
                 onClick = { actions.openDigest() },
             )
         }
