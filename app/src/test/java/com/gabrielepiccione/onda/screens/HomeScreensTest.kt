@@ -22,6 +22,8 @@ import com.gabrielepiccione.onda.ui.components.FavoriteRow
 import com.gabrielepiccione.onda.data.HeldNotification
 import com.gabrielepiccione.onda.ui.sheets.AppQuickPopup
 import com.gabrielepiccione.onda.ui.sheets.DigestContent
+import com.gabrielepiccione.onda.data.Folder
+import com.gabrielepiccione.onda.ui.sheets.FolderPopupContent
 import com.gabrielepiccione.onda.ui.sheets.QuickReplyContent
 import org.junit.Rule
 import org.junit.Test
@@ -104,6 +106,14 @@ class HomeScreensTest(private val variant: ScreenshotKit.Variant) {
         )
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             DigestContent(held, { pkg -> favorites.firstOrNull { it.packageName == pkg } }, themedIcons = false, onOpen = {}, onClear = {})
+    fun cartellaDalPulsante() = ScreenshotKit.shoot(rule, "cartella_popup", variant) {
+        Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomEnd) {
+            FolderPopupContent(
+                folder = Folder("f1", "Lavoro"),
+                apps = favorites.take(6),
+                themedIcons = false,
+                onApp = {},
+            )
         }
     }
 

@@ -351,6 +351,11 @@
     <string name="gesture_lock">Lock screen</string>
     <string name="gesture_open_app">Open an app</string>
     <string name="gesture_choose_app">Choose app</string>
+    <string name="gesture_open_folder">Open a folder</string>
+    <string name="gesture_choose_folder">Choose folder</string>
+    <string name="gesture_folder_none">No folder chosen</string>
+    <string name="search_button_lift">Button height</string>
+    <string name="search_button_lift_base">Base</string>
     <string name="gesture_app_none">No app chosen</string>
     <string name="double_tap">Double tap</string>
     <string name="open_animation">App opening animation</string>
