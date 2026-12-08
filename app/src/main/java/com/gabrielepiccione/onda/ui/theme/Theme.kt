@@ -97,6 +97,9 @@ val LocalListStyle = staticCompositionLocalOf { ListStyle() }
 /** Luminosità dello sfondo (0 nero, 1 bianco), null se non si conosce. */
 val LocalWallpaperLuminance = staticCompositionLocalOf<Float?> { null }
 
+/** Colore che avrebbe l'accento in automatico (per l'anteprima nelle impostazioni). */
+val LocalAutoAccent = staticCompositionLocalOf { Color.Unspecified }
+
 /** Quanto sono fitte le righe dei preferiti in home. */
 val LocalHomeDensity = staticCompositionLocalOf { HomeDensity.NORMAL }
 
@@ -171,9 +174,14 @@ fun OndaTheme(
         dynamic = settings.dynamicColor,
         chosenAccent = settings.themeAccent,
         systemPrimary = (if (honest) system?.primary?.toArgb() else null) ?: fromWallpaper,
-        systemAccent = if (honest) system?.tertiary?.toArgb() else null,
+        wallpaper = wallpaperColors,
     )
     val scheme = remember(primarySeed, accentSeed, dark) { schemeFrom(ThemePalette.roles(primarySeed, accentSeed, dark), dark) }
+    // Come sarebbe l'accento automatico: le impostazioni lo mostrano nel suo cerchio anche quando non è scelto
+    val autoAccent = remember(primarySeed, wallpaperColors, dark, settings.dynamicColor) {
+        val seed = ThemePalette.autoAccent(primarySeed, if (settings.dynamicColor) wallpaperColors else emptyList())
+        Color(ThemePalette.roles(primarySeed, seed, dark).accent)
+    }
     val family = fontFamilyOf(settings.font)
     val typography = remember(family) { typographyWith(family) }
     val base = LocalDensity.current
@@ -192,6 +200,7 @@ fun OndaTheme(
             )
         } else null,
         LocalWallpaperLuminance provides wallpaperLuminance,
+        LocalAutoAccent provides autoAccent,
         LocalListFont provides rememberFileFont(settings.customFontList),
         LocalListStyle provides ListStyle(settings.listAlign, settings.listFontWeight, settings.listLetterSpacing),
         LocalClockFont provides rememberFileFont(settings.customFontClock),

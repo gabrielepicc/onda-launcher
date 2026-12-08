@@ -86,13 +86,19 @@ internal fun DigestSettings(
         }
     }
     if (picking) {
+        // Tutte le app, con quelle già nel riepilogo spuntate: si aggiungono e si tolgono nello stesso posto
+        val pickable = remember(allApps) { allApps.distinctBy { it.packageName }.sortedBy { it.label.lowercase() } }
         AppMultiPickerDialog(
             title = stringResource(R.string.digest_apps_add),
-            apps = allApps.filter { it.packageName !in settings.digestApps }.distinctBy { it.packageName },
+            apps = pickable,
             themedIcons = settings.themedIcons,
+            initial = pickable.filter { it.packageName in settings.digestApps }.map { it.key }.toSet(),
+            allowEmpty = true,
+            confirmLabel = { n -> stringResource(R.string.apps_save_count, n) },
             onConfirm = { keys ->
-                val packages = keys.mapNotNull { k -> allApps.firstOrNull { it.key == k }?.packageName }
-                onEdit { it.copy(digestApps = it.digestApps + packages) }
+                val packages = keys.mapNotNull { k -> pickable.firstOrNull { it.key == k }?.packageName }
+                // Le app non più installate restano nell'elenco finché non si tolgono a mano
+                onEdit { s -> s.copy(digestApps = s.digestApps.filter { p -> pickable.none { it.packageName == p } }.toSet() + packages) }
                 picking = false
             },
             onDismiss = { picking = false },

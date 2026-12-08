@@ -60,7 +60,7 @@
     <string name="dynamic_color_sub">Uses colors from your wallpaper</string>
     <string name="honest_colors">Colors true to the wallpaper</string>
     <string name="honest_colors_sub">If the system color does not come from your wallpaper (some phones use a fixed color), Onda takes the colors from the wallpaper. Turn off to always use the system color.</string>
-    <string name="accent_color">Accent color</string>
+    <string name="accent_color">Main color</string>
     <string name="font">Font</string>
     <string name="text_size">Text size</string>
     <string name="wallpaper_dim">Wallpaper dimming</string>
@@ -858,7 +858,7 @@
     <string name="alphabet_hot_area">Touch area width</string>
     <string name="theme_accent_color">Accent color</string>
     <string name="theme_accent_auto">Automatic</string>
-    <string name="theme_accent_sub">The theme uses two colors: the primary one (panels and surfaces) and the accent (highlights, switches, letters). Automatic follows the system colors.</string>
+    <string name="theme_accent_sub">The theme uses two colors: the main one (panels and surfaces) and the accent (highlights, switches, letters). Automatic (the first circle) takes the most vivid color of your wallpaper, or the main color if the wallpaper is grey or dynamic colors are off.</string>
     <string name="music_wallpaper_label">Onda Music Background</string>
     <string name="music_wallpaper_description">Animated background with the colors of the album that is playing. It needs no permissions and never uses the microphone.</string>
     <string name="music_wallpaper_set">Use as system wallpaper</string>
@@ -1275,7 +1275,7 @@
     <string name="digest_channel">Scheduled summary</string>
     <string name="digest_section">Scheduled summary</string>
     <string name="digest_explain">Notifications from the apps you choose leave the shade and arrive together a few times a day. Android plays a sound before Onda can hold it: for full quiet, also make those apps silent in the system notification settings.</string>
-    <string name="digest_apps_add">Add apps to the summary</string>
+    <string name="digest_apps_add">Choose summary apps</string>
     <string name="digest_apps_sub">Their notifications wait for the next delivery</string>
     <string name="digest_times">Deliveries per day</string>
     <string name="digest_times_two">Twice (9:00, 18:00)</string>
@@ -1291,5 +1291,12 @@
     <plurals name="digest_title">
         <item quantity="one">%d notification in the summary</item>
         <item quantity="other">%d notifications in the summary</item>
+    </plurals>
+    <string name="select_all_apps">Select all</string>
+    <string name="apps_save_count">Save (%1$d)</string>
+    <string name="apps_none_found">No apps found</string>
+    <plurals name="apps_selected">
+        <item quantity="one">%d app selected</item>
+        <item quantity="other">%d apps selected</item>
     </plurals>
 </resources>
