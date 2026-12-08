@@ -549,11 +549,11 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     }
     val homePressSettings by rememberUpdatedState(settings)
     LaunchedEffect(Unit) {
-        vm.homePressed.collect {
+        vm.homePressed.collect { settled ->
             val open = overlay != Overlay.NONE || actionsFor != null || panelFor != null || quickFor != null ||
                 folderSheet != null || homeMenu || widgetPicker || breakerFor != null || agendaOpen
             val atTop = homeList.firstVisibleItemIndex == 0 && homeList.firstVisibleItemScrollOffset == 0
-            when (ReturnPolicy.homePress(open, atTop, homePressSettings.homeButtonSearch)) {
+            when (ReturnPolicy.homePress(open, atTop, homePressSettings.homeButtonSearch, settled)) {
                 ReturnPolicy.HomePress.CLOSE -> {
                     closeAll()
                     closeSheets()
