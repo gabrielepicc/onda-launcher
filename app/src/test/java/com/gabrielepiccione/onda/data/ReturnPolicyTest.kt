@@ -126,5 +126,21 @@ class ReturnPolicyTest {
         assertEquals(ReturnPolicy.HomePress.SCROLL_TOP, ReturnPolicy.homePress(somethingOpen = false, atTop = false, opensSearch = true))
         assertEquals(ReturnPolicy.HomePress.SEARCH, ReturnPolicy.homePress(somethingOpen = false, atTop = true, opensSearch = true))
         assertEquals(ReturnPolicy.HomePress.SCROLL_TOP, ReturnPolicy.homePress(somethingOpen = false, atTop = true, opensSearch = false))
+        // Home non «fermo» (ritorno da un'app): mai la ricerca
+        assertEquals(ReturnPolicy.HomePress.SCROLL_TOP, ReturnPolicy.homePress(somethingOpen = false, atTop = true, opensSearch = true, settled = false))
+    }
+
+    @Test
+    fun `secondo tocco su Home solo con la home ferma`() {
+        // Home davanti da 5 s, Home premuto: con o senza la pausa prima dell'intent
+        assertTrue(ReturnPolicy.isSettledHomePress(resumed = false, resumedAt = 1_000, pausedAt = 6_000, now = 6_005))
+        assertTrue(ReturnPolicy.isSettledHomePress(resumed = true, resumedAt = 1_000, pausedAt = 500, now = 6_000))
+        // Ritorno con i gesti: il sistema riattiva il launcher poco prima di mandare MAIN
+        assertFalse(ReturnPolicy.isSettledHomePress(resumed = true, resumedAt = 1_000, pausedAt = 500, now = 1_300))
+        assertFalse(ReturnPolicy.isSettledHomePress(resumed = false, resumedAt = 1_000, pausedAt = 1_200, now = 1_205))
+        // App aperta dal launcher (pausa vecchia) e ritorno prima dello stop
+        assertFalse(ReturnPolicy.isSettledHomePress(resumed = false, resumedAt = 1_000, pausedAt = 6_000, now = 9_000))
+        // Mai stato in primo piano
+        assertFalse(ReturnPolicy.isSettledHomePress(resumed = false, resumedAt = 0, pausedAt = 0, now = 10))
     }
 }

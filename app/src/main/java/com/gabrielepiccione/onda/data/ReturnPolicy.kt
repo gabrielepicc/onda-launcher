@@ -25,6 +25,25 @@ object ReturnPolicy {
      */
     fun isHomePress(action: String?, stoppedSinceResume: Boolean): Boolean = action == ACTION_MAIN && !stoppedSinceResume
 
+    /** Da quanto il launcher deve essere in primo piano perché Home conti come «secondo tocco». */
+    const val SETTLE_MS = 1_500L
+
+    /** Tempo massimo tra la pausa e l'intent: la pausa causata dall'intent stesso arriva subito prima. */
+    const val INTENT_GAP_MS = 500L
+
+    /**
+     * Home premuto davvero con la home già davanti e ferma: il launcher era in primo piano da almeno [SETTLE_MS].
+     * Se l'intent arriva con l'activity in pausa, la pausa deve essere quella appena causata dall'intent
+     * (alcune versioni di Android mettono in pausa prima di consegnarlo, altre no). Con i gesti, al ritorno da un'app il sistema può riattivare
+     * il launcher poco prima di mandare MAIN: senza questo controllo il ritorno sembrerebbe un secondo tocco
+     * e aprirebbe la ricerca invece dei preferiti.
+     */
+    fun isSettledHomePress(resumed: Boolean, resumedAt: Long, pausedAt: Long, now: Long): Boolean = when {
+        resumedAt <= 0L -> false
+        resumed -> now - resumedAt >= SETTLE_MS
+        else -> pausedAt >= resumedAt && pausedAt - resumedAt >= SETTLE_MS && now - pausedAt in 0L..INTENT_GAP_MS
+    }
+
     /** Cosa fa il tasto Home con il launcher già aperto. */
     enum class HomePress { CLOSE, SCROLL_TOP, SEARCH }
 
@@ -32,9 +51,9 @@ object ReturnPolicy {
      * Prima chiude ciò che è aperto, poi riporta in cima; già in cima e con [opensSearch] apre la ricerca,
      * così un secondo tocco su Home porta a cercare (come lo swipe in su).
      */
-    fun homePress(somethingOpen: Boolean, atTop: Boolean, opensSearch: Boolean): HomePress = when {
+    fun homePress(somethingOpen: Boolean, atTop: Boolean, opensSearch: Boolean, settled: Boolean = true): HomePress = when {
         somethingOpen -> HomePress.CLOSE
-        !atTop || !opensSearch -> HomePress.SCROLL_TOP
+        !atTop || !opensSearch || !settled -> HomePress.SCROLL_TOP
         else -> HomePress.SEARCH
     }
 
