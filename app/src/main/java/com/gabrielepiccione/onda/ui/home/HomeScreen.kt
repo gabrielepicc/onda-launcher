@@ -301,6 +301,8 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     var overlay by rememberSaveable { mutableStateOf(Overlay.NONE) }
     var actionsFor by remember { mutableStateOf<AppInfo?>(null) }
     var panelFor by remember { mutableStateOf<AppInfo?>(null) }
+    // Risposta rapida: l'app e la chiave della notifica a cui si risponde
+    var quickReply by remember { mutableStateOf<Pair<AppInfo, String>?>(null) }
     // Popup dell'app e riga da cui è stato aperto
     var quickFor by remember { mutableStateOf<AppInfo?>(null) }
     var quickAnchor by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
@@ -541,6 +543,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
         quickFor = null
         actionsFor = null
         panelFor = null
+        quickReply = null
         folderSheet = null
         homeMenu = false
         widgetPicker = false
@@ -551,7 +554,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     LaunchedEffect(Unit) {
         vm.homePressed.collect {
             val open = overlay != Overlay.NONE || actionsFor != null || panelFor != null || quickFor != null ||
-                folderSheet != null || homeMenu || widgetPicker || breakerFor != null || agendaOpen
+                quickReply != null || folderSheet != null || homeMenu || widgetPicker || breakerFor != null || agendaOpen
             val atTop = homeList.firstVisibleItemIndex == 0 && homeList.firstVisibleItemScrollOffset == 0
             when (ReturnPolicy.homePress(open, atTop, homePressSettings.homeButtonSearch)) {
                 ReturnPolicy.HomePress.CLOSE -> {
@@ -810,7 +813,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
         headphonesSeen = headphones,
         grayscaleOn = settings.grayscaleMode != GrayscaleMode.OFF,
         hasProfiles = settings.contextProfiles.isNotEmpty(),
-        busy = overlay != Overlay.NONE || quickFor != null || panelFor != null || actionsFor != null || editing != null || reorderOpen || breakerFor != null,
+        busy = overlay != Overlay.NONE || quickFor != null || panelFor != null || quickReply != null || actionsFor != null || editing != null || reorderOpen || breakerFor != null,
     )
     // Profili proposti dall'uso: si ricalcolano quando la funzione è accesa, ogni volta che si torna in home
     var suggestionPool by remember { mutableStateOf<List<ProfileSuggestion>>(emptyList()) }
@@ -1762,7 +1765,10 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
             onNotification = { openNotification(it) },
             onDismissNotification = { NotificationStore.dismiss(it) },
             onNotificationAction = { n, act -> NotificationStore.runAction(context, n, act) },
-            onReply = { panelFor = app },
+            onReply = { n ->
+                quickFor = null
+                quickReply = app to n.key
+            },
             onToggleFavorite = {
                 val folder = settings.folders.values.firstOrNull { app.key in it.apps }
                 if (folder != null) vm.moveToFolder(app, null) else vm.toggleFavorite(app)
@@ -1812,6 +1818,25 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     }
 
     // ---------------- FOGLI MODALI ----------------
+    quickReply?.let { (app, key) ->
+        // La notifica più recente con quella chiave (arrivano messaggi nuovi mentre si scrive)
+        val item = state.notifications[app.packageName].orEmpty().firstOrNull { it.key == key }
+        if (item == null) {
+            LaunchedEffect(key) { quickReply = null }
+        } else {
+            QuickReplySheet(
+                app = app,
+                item = item,
+                themedIcons = settings.themedIcons,
+                onSend = { text -> NotificationStore.reply(context, item, text) },
+                onOpen = {
+                    quickReply = null
+                    openNotification(item)
+                },
+                onDismiss = { quickReply = null },
+            )
+        }
+    }
     panelFor?.let { app ->
         val shortcuts = remember(app.key) { vm.shortcuts(app) }
         AppPanelSheet(

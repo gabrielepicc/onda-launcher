@@ -4,9 +4,14 @@ package com.gabrielepiccione.onda.screens
 
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
 import com.gabrielepiccione.onda.data.HomeDensity
@@ -15,6 +20,7 @@ import com.gabrielepiccione.onda.data.WidgetManager
 import com.gabrielepiccione.onda.ui.components.AppListRow
 import com.gabrielepiccione.onda.ui.components.FavoriteRow
 import com.gabrielepiccione.onda.ui.sheets.AppQuickPopup
+import com.gabrielepiccione.onda.ui.sheets.QuickReplyContent
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +74,22 @@ class HomeScreensTest(private val variant: ScreenshotKit.Variant) {
             onMoreOptions = {},
             onDismiss = {},
         )
+    }
+
+    @Test
+    fun rispostaRapida() = ScreenshotKit.shoot(rule, "risposta_rapida", variant) {
+        // Come nel dialogo: home velata dietro, il foglio in basso (sopra la tastiera sul telefono)
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.BottomCenter) {
+            QuickReplyContent(
+                app = whatsapp,
+                item = ScreenshotKit.chat(whatsapp, System.currentTimeMillis()),
+                themedIcons = false,
+                onSend = { true },
+                onOpen = {},
+                onDismiss = {},
+                autoFocus = false,
+            )
+        }
     }
 
     @Test

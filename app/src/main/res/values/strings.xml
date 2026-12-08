@@ -210,6 +210,8 @@
     <string name="notif_clear_all">Clear all</string>
     <string name="notif_sent_to">Sent to %1$s</string>
     <string name="notif_reply_to">Reply to %1$s</string>
+    <string name="notif_open_conversation">Open the conversation</string>
+    <string name="notif_reply_failed">The app did not accept the reply. Open the conversation to send it.</string>
     <string name="notif_open_panel">Open conversation</string>
     <string name="media_pause">Pause</string>
     <string name="media_seek">Track progress</string>
