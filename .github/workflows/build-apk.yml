@@ -1,42 +1,40 @@
 name: CI
 
+# Una sola run per modifica: sulle PR (e su main dopo l'unione), non anche sul push del branch.
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
+# Un nuovo push sullo stesso branch ferma la run vecchia, che non serve più.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Tre lavori in parallelo: il tempo totale è quello del più lento, non la somma.
 jobs:
-  build:
+  test:
+    name: Test e screenshot
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - uses: gradle/actions/setup-gradle@v4
-
       # Test JVM + screenshot delle schermate (Robolectric/Roborazzi): un solo giro di testDebugUnitTest
       - name: Unit test e screenshot
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon recordRoborazziDebug
-
       - name: Screenshot
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
           path: app/build/outputs/roborazzi/
-
-      - name: Lint + ktlint
-        run: ./gradlew --no-daemon lintRelease ktlintCheck
-
-      - name: Build release APK (ottimizzato R8)
-        run: ./gradlew --no-daemon assembleRelease
-
       - name: Report
         if: always()
         uses: actions/upload-artifact@v4
@@ -46,6 +44,41 @@ jobs:
             **/build/reports/
             **/build/test-results/
 
+  lint:
+    name: Lint e ktlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Lint + ktlint
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon lintRelease ktlintCheck
+      - name: Report lint
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-reports
+          path: '**/build/reports/'
+
+  apk:
+    name: APK release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build release APK (ottimizzato R8)
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: OndaLauncher-release
