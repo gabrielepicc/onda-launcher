@@ -316,6 +316,8 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     }
     var iconPickerFor by remember { mutableStateOf<AppInfo?>(null) }
     var folderSheet by remember { mutableStateOf<Folder?>(null) }
+    // Cartella aperta come popup dal pulsante flottante o da un gesto (id)
+    var folderPopup by remember { mutableStateOf<String?>(null) }
     var shortcutMenu by remember { mutableStateOf<HomeEntry.Shortcut?>(null) }
     var shortcutIconFor by remember { mutableStateOf<HomeEntry.Shortcut?>(null) }
     var lightsEdit by remember { mutableStateOf(false) }
@@ -464,6 +466,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
             GestureAction.SETTINGS -> overlay = Overlay.SETTINGS
             GestureAction.OPEN_APP -> state.app(arg)?.let { launchApp(it) }
             GestureAction.OPEN_SHORTCUT -> Actions.parseShortcut(arg)?.let { (pkg, id) -> vm.startShortcutById(pkg, id) }
+            GestureAction.OPEN_FOLDER -> if (arg in settings.folders) folderPopup = arg
             GestureAction.NONE -> Unit
             // Azioni di sistema del catalogo: il permesso mancante si chiede qui, con la guida
             else -> when (ActionRunner.run(context, action)) {
@@ -545,6 +548,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
         panelFor = null
         quickReply = null
         folderSheet = null
+        folderPopup = null
         homeMenu = false
         widgetPicker = false
         breakerFor = null
@@ -554,7 +558,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     LaunchedEffect(Unit) {
         vm.homePressed.collect {
             val open = overlay != Overlay.NONE || actionsFor != null || panelFor != null || quickFor != null ||
-                quickReply != null || folderSheet != null || homeMenu || widgetPicker || breakerFor != null || agendaOpen
+                quickReply != null || folderSheet != null || folderPopup != null || homeMenu || widgetPicker || breakerFor != null || agendaOpen
             val atTop = homeList.firstVisibleItemIndex == 0 && homeList.firstVisibleItemScrollOffset == 0
             when (ReturnPolicy.homePress(open, atTop, homePressSettings.homeButtonSearch)) {
                 ReturnPolicy.HomePress.CLOSE -> {
@@ -813,7 +817,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
         headphonesSeen = headphones,
         grayscaleOn = settings.grayscaleMode != GrayscaleMode.OFF,
         hasProfiles = settings.contextProfiles.isNotEmpty(),
-        busy = overlay != Overlay.NONE || quickFor != null || panelFor != null || quickReply != null || actionsFor != null || editing != null || reorderOpen || breakerFor != null,
+        busy = overlay != Overlay.NONE || quickFor != null || panelFor != null || quickReply != null || folderPopup != null || actionsFor != null || editing != null || reorderOpen || breakerFor != null,
     )
     // Profili proposti dall'uso: si ricalcolano quando la funzione è accesa, ogni volta che si torna in home
     var suggestionPool by remember { mutableStateOf<List<ProfileSuggestion>>(emptyList()) }
@@ -1479,7 +1483,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
                         .padding(
                             start = if (settings.leftHanded) letterSide + 4.dp else 0.dp,
                             end = if (settings.leftHanded) 0.dp else letterSide + 4.dp,
-                            bottom = bars.calculateBottomPadding() + SEARCH_BUTTON_BOTTOM,
+                            bottom = bars.calculateBottomPadding() + SEARCH_BUTTON_BOTTOM + settings.searchButtonLiftDp.dp,
                         ),
                 )
             }
@@ -1818,6 +1822,26 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     }
 
     // ---------------- FOGLI MODALI ----------------
+    folderPopup?.let { id ->
+        val group = state.folders.firstOrNull { it.folder.id == id }
+        if (group == null) {
+            LaunchedEffect(id) { folderPopup = null }
+        } else {
+            FolderPopup(
+                folder = group.folder,
+                apps = group.apps,
+                themedIcons = settings.themedIcons,
+                // Sopra il pulsante flottante, che sta più in alto della barra dei gesti
+                bottomGap = SEARCH_BUTTON_BOTTOM + settings.searchButtonLiftDp.dp + 64.dp,
+                leftHanded = settings.leftHanded,
+                onApp = {
+                    folderPopup = null
+                    launchApp(it)
+                },
+                onDismiss = { folderPopup = null },
+            )
+        }
+    }
     quickReply?.let { (app, key) ->
         // La notifica più recente con quella chiave (arrivano messaggi nuovi mentre si scrive)
         val item = state.notifications[app.packageName].orEmpty().firstOrNull { it.key == key }

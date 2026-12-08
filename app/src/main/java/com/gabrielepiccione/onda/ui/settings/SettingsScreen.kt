@@ -98,6 +98,7 @@ import com.gabrielepiccione.onda.ui.components.TonalIcon
 import com.gabrielepiccione.onda.data.UsageReminders
 import com.gabrielepiccione.onda.core.icons.IconPacks
 import com.gabrielepiccione.onda.data.Settings
+import com.gabrielepiccione.onda.data.SearchButton
 import com.gabrielepiccione.onda.data.WidgetManager
 
 data class SettingsStatus(
@@ -451,12 +452,20 @@ internal fun SettingsScreen(
                 SearchButtonColorChoices(settings.searchButtonColor) { c -> onEdit { it.copy(searchButtonColor = c) } }
                 Label(stringResource(R.string.search_button_icon))
                 SearchButtonIconChoices(settings.searchButtonIcon) { n -> onEdit { it.copy(searchButtonIcon = n) } }
+                ValueSlider(
+                    stringResource(R.string.search_button_lift),
+                    if (settings.searchButtonLiftDp == 0) stringResource(R.string.search_button_lift_base) else stringResource(R.string.value_dp, settings.searchButtonLiftDp),
+                    settings.searchButtonLiftDp.toFloat(),
+                    0f,
+                    0f..SearchButton.MAX_LIFT_DP.toFloat(),
+                ) { v -> onEdit { it.copy(searchButtonLiftDp = (v / 8f).roundToInt() * 8) } }
                 GestureSetting(
                     title = stringResource(R.string.search_button_tap),
                     subtitle = stringResource(R.string.search_button_gesture_sub),
                     action = settings.searchButtonTap,
                     appKey = settings.searchButtonTapApp,
                     allApps = allApps,
+                    folders = settings.folders,
                     accessibilityEnabled = status.accessibilityEnabled,
                     onOpen = {
                         gesturePick = GesturePick(R.string.search_button_tap, settings.searchButtonTap) { g ->
@@ -472,6 +481,7 @@ internal fun SettingsScreen(
                     action = settings.searchButtonLong,
                     appKey = settings.searchButtonLongApp,
                     allApps = allApps,
+                    folders = settings.folders,
                     accessibilityEnabled = status.accessibilityEnabled,
                     onOpen = {
                         gesturePick = GesturePick(R.string.search_button_long, settings.searchButtonLong) { g ->
@@ -487,6 +497,7 @@ internal fun SettingsScreen(
                     action = settings.searchButtonSwipe,
                     appKey = settings.searchButtonSwipeApp,
                     allApps = allApps,
+                    folders = settings.folders,
                     accessibilityEnabled = status.accessibilityEnabled,
                     onOpen = {
                         gesturePick = GesturePick(R.string.search_button_swipe, settings.searchButtonSwipe) { g ->
@@ -545,6 +556,7 @@ internal fun SettingsScreen(
                 action = settings.swipeUp,
                 appKey = settings.swipeUpApp,
                 allApps = allApps,
+                folders = settings.folders,
                 accessibilityEnabled = status.accessibilityEnabled,
                 onOpen = {
                     gesturePick = GesturePick(R.string.swipe_up, settings.swipeUp) { g ->
@@ -560,6 +572,7 @@ internal fun SettingsScreen(
                 action = settings.doubleTapAction,
                 appKey = settings.doubleTapApp,
                 allApps = allApps,
+                folders = settings.folders,
                 accessibilityEnabled = status.accessibilityEnabled,
                 onOpen = {
                     gesturePick = GesturePick(R.string.double_tap, settings.doubleTapAction) { g ->
@@ -837,7 +850,7 @@ internal fun SettingsScreen(
                         // Stesso catalogo di ogni altro ambito (vedi Actions)
                         Actions.catalog.forEach { (group, all) ->
                             // Le azioni delle sole automazioni (blocchi, impostazioni di Onda) non sono gesti
-                            val list = all.filterNot { Actions.isAutomationOnly(it) }
+                            val list = all.filterNot { Actions.isAutomationOnly(it) || (it == GestureAction.OPEN_FOLDER && settings.folders.isEmpty()) }
                             item(key = "g_" + group.name) { Label(stringResource(group.labelRes)) }
                             items(list.size, key = { list[it].name }) { i ->
                                 val g = list[i]
@@ -860,7 +873,13 @@ internal fun SettingsScreen(
 
     gestureAppPick?.let { pick ->
         ActionPickerDialog(
-            title = stringResource(if (pick.kind == ActionArg.SHORTCUT) R.string.gesture_open_shortcut else R.string.gesture_choose_app),
+            title = stringResource(
+                when (pick.kind) {
+                    ActionArg.SHORTCUT -> R.string.gesture_open_shortcut
+                    ActionArg.FOLDER -> R.string.gesture_choose_folder
+                    else -> R.string.gesture_choose_app
+                },
+            ),
             current = ActionChoice(GestureAction.NONE),
             allApps = allApps,
             shortcutsOf = actions::shortcutsOf,
@@ -870,6 +889,7 @@ internal fun SettingsScreen(
             onPick = { pick.save(it.arg) },
             onDismiss = { gestureAppPick = null },
             startAt = pick.kind,
+            folders = settings.folders.values.map { it.id to it.name },
         )
     }
 

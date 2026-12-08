@@ -9,7 +9,7 @@ import com.gabrielepiccione.onda.R
 enum class ActionNeed { NONE, ACCESSIBILITY, POLICY_ACCESS }
 
 /** Che cosa va scelto insieme all'azione. */
-enum class ActionArg { NONE, APP, SHORTCUT, LAUNCHER, WIDGET }
+enum class ActionArg { NONE, APP, SHORTCUT, LAUNCHER, WIDGET, FOLDER }
 
 /** Gruppi del catalogo, nell'ordine in cui compaiono. */
 enum class ActionGroup(@StringRes val labelRes: Int) {
@@ -41,7 +41,7 @@ object Actions {
             GestureAction.SCREENSHOT,
             GestureAction.RECENTS,
         ),
-        ActionGroup.APPS to listOf(GestureAction.OPEN_APP, GestureAction.BLOCK_APP, GestureAction.UNBLOCK_APP, GestureAction.HIDE_APP_NOTIFICATIONS),
+        ActionGroup.APPS to listOf(GestureAction.OPEN_APP, GestureAction.OPEN_FOLDER, GestureAction.BLOCK_APP, GestureAction.UNBLOCK_APP, GestureAction.HIDE_APP_NOTIFICATIONS),
         ActionGroup.SHORTCUTS to listOf(GestureAction.OPEN_SHORTCUT),
     )
 
@@ -53,7 +53,8 @@ object Actions {
 
     /** Azioni che si possono eseguire senza schermate: le automazioni girano anche a launcher chiuso. */
     fun isAutomatable(action: GestureAction): Boolean =
-        action != GestureAction.SEARCH && action != GestureAction.ALL_APPS && action != GestureAction.SETTINGS && action != GestureAction.NONE
+        action != GestureAction.SEARCH && action != GestureAction.ALL_APPS && action != GestureAction.SETTINGS && action != GestureAction.NONE &&
+            action != GestureAction.OPEN_FOLDER
 
     /** Azioni che hanno senso solo dentro un'automazione (bloccare e sbloccare un'app). */
     fun isAutomationOnly(action: GestureAction): Boolean =
@@ -63,6 +64,7 @@ object Actions {
     fun argOf(action: GestureAction): ActionArg = when (action) {
         GestureAction.OPEN_APP, GestureAction.BLOCK_APP, GestureAction.UNBLOCK_APP, GestureAction.HIDE_APP_NOTIFICATIONS -> ActionArg.APP
         GestureAction.OPEN_SHORTCUT -> ActionArg.SHORTCUT
+        GestureAction.OPEN_FOLDER -> ActionArg.FOLDER
         GestureAction.LAUNCHER_SET -> ActionArg.LAUNCHER
         GestureAction.WIDGET_SHOW, GestureAction.WIDGET_HIDE -> ActionArg.WIDGET
         else -> ActionArg.NONE
