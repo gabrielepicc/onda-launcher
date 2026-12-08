@@ -204,7 +204,6 @@ class MusicWallpaperService : WallpaperService() {
             dynamic = s.dynamicColor,
             chosenAccent = s.themeAccent,
             systemPrimary = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) getColor(android.R.color.system_accent1_500) else null,
-            systemAccent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) getColor(android.R.color.system_accent3_500) else null,
         )
         return MusicWallpaper.fallbackColors(primary, accent, dark)
     }
