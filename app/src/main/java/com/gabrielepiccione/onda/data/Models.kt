@@ -427,6 +427,12 @@ data class Settings(
     val allDayMode: AllDayMode = AllDayMode.ALWAYS,
     /** Riepilogo delle notifiche come blocco della home. */
     val showNotificationSummary: Boolean = false,
+    /** Riepilogo programmato: app le cui notifiche si trattengono e arrivano tutte insieme (vedi [ScheduledDigest]). */
+    val digestApps: Set<String> = emptySet(),
+    /** Consegne al giorno del riepilogo programmato (2 o 3). */
+    val digestTimesPerDay: Int = 3,
+    /** Trattiene anche le notifiche silenziose delle app scelte (serve se si rendono silenziose le app in Android, vedi le impostazioni). */
+    val digestIncludeSilent: Boolean = true,
     /** Blocca il layout: niente modifiche con la pressione lunga in home. */
     val lockLayout: Boolean = false,
     /** Motore per la ricerca web: SYSTEM, DUCKDUCKGO, STARTPAGE, GOOGLE, ECOSIA, BRAVE. */

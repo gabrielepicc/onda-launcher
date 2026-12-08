@@ -73,6 +73,8 @@ internal fun HomePage(
         }
     }
 
+    DigestSettings(settings, allApps, status, actions, onEdit)
+
     CalendarSettings(settings, status.calendarPermission, onEdit, actions::calendarDiagnostics, actions::openCalendarSystemSettings, actions::calendarPermission,
         status.contactsPermission, actions::contactsPermission)
 

@@ -6,6 +6,11 @@ import com.gabrielepiccione.onda.data.AutomationOverrides
 import com.gabrielepiccione.onda.OndaApp
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import android.app.Notification
+import android.app.NotificationManager
+import com.gabrielepiccione.onda.data.DigestStore
+import com.gabrielepiccione.onda.data.HeldNotification
+import com.gabrielepiccione.onda.data.ScheduledDigest
 import com.gabrielepiccione.onda.data.NotificationCounter
 import com.gabrielepiccione.onda.data.NotificationStore
 
@@ -40,8 +45,37 @@ class OndaNotificationListener : NotificationListenerService() {
             runCatching { cancelNotification(sbn.key) }
             return
         }
+        // Riepilogo programmato: le notifiche delle app scelte si tengono da parte e arrivano più tardi tutte insieme
+        if (sbn != null && holdForDigest(sbn)) return
         sbn?.let { runCatching { NotificationCounter.record(this, it) } }
         refresh()
+    }
+
+    private fun holdForDigest(sbn: StatusBarNotification): Boolean {
+        val settings = (application as? OndaApp)?.settings?.current ?: return false
+        if (settings.digestApps.isEmpty()) return false
+        val n = sbn.notification
+        // Il riassunto di un gruppo non ha testo proprio: si toglie insieme alle sue notifiche
+        val groupSummary = n.flags and Notification.FLAG_GROUP_SUMMARY != 0
+        val ongoing = !sbn.isClearable || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0
+        val silent = runCatching {
+            val ranking = Ranking()
+            currentRanking.getRanking(sbn.key, ranking) && ranking.importance <= NotificationManager.IMPORTANCE_LOW
+        }.getOrDefault(false)
+        if (!ScheduledDigest.shouldHold(sbn.packageName, packageName, ongoing, silent, settings)) return false
+        if (!groupSummary) {
+            val extras = n.extras
+            val item = HeldNotification(
+                key = sbn.key,
+                packageName = sbn.packageName,
+                title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty(),
+                text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty(),
+                postTime = sbn.postTime,
+            )
+            if (item.title.isNotBlank() || item.text.isNotBlank()) DigestStore.hold(this, item, n.contentIntent)
+        }
+        runCatching { cancelNotification(sbn.key) }
+        return true
     }
 
     private fun hidden(packageName: String): Boolean {

@@ -1270,4 +1270,21 @@
     <string name="hidden_in_search_sub">Typing their name in the search still shows them</string>
     <string name="hidden_in_search_protected">Protected hidden apps never appear in the search</string>
     <string name="work_paused">Work · paused</string>
+    <string name="digest_channel">Scheduled summary</string>
+    <string name="digest_section">Scheduled summary</string>
+    <string name="digest_explain">Notifications from the apps you choose leave the shade and arrive together a few times a day. Android plays a sound before Onda can hold it: for full quiet, also make those apps silent in the system notification settings.</string>
+    <string name="digest_apps_add">Add apps to the summary</string>
+    <string name="digest_apps_sub">Their notifications wait for the next delivery</string>
+    <string name="digest_times">Deliveries per day</string>
+    <string name="digest_times_two">Twice (9:00, 18:00)</string>
+    <string name="digest_times_three">Three times (8:00, 13:00, 19:00)</string>
+    <string name="digest_silent">Hold silent notifications too</string>
+    <string name="digest_silent_sub">Needed if you made these apps silent in Android</string>
+    <string name="digest_open">Held notifications</string>
+    <string name="digest_clear">Clear</string>
+    <string name="digest_empty">No notifications held right now.</string>
+    <plurals name="digest_title">
+        <item quantity="one">%d notification in the summary</item>
+        <item quantity="other">%d notifications in the summary</item>
+    </plurals>
 </resources>
