@@ -17,7 +17,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 |---|---|---|---|
 | 1.1 | **App suggerite in fondo ai preferiti**: le app più usate compaiono da sole sotto i preferiti; si può tenere la home senza preferiti, del tutto "adattiva". Pressione lunga su un suggerimento = nascondilo per sempre. | ✅ 0.10 fino a 3 app, spente di default | P1 |
 | 1.2 | **Animazione quando cambiano i preferiti** (aggiunta, rimozione, spostamento: le righe scorrono al loro posto). | 🟡 da verificare `animateItem` su tutte le liste della home | P2 |
-| 1.3 | **Pulsante flottante in basso a destra** (equivalente del "Niagara Button"): tocco = apre un'app o una cartella popup; swipe su = seconda azione. Pressione lunga = "modifica azione del tocco" / "crea cartella popup". | ⬜ | P2 |
+| 1.3 | **Pulsante flottante in basso a destra** (equivalente del "Niagara Button"): tocco = apre un'app o una cartella popup; swipe su = seconda azione. Pressione lunga = "modifica azione del tocco" / "crea cartella popup". | ✅ il pulsante c'era già (tocco, pressione lunga, swipe su); ora può aprire una cartella come popup sopra il pollice e si alza dalle impostazioni | P2 |
 | 1.4 | **Spazio vuoto sopra i preferiti pensato per il pollice**: il player compare sotto lo spazio vuoto e spinge giù i preferiti, così i comandi restano a portata. | 🟡 c'è la posizione della home; controllare che il player non sposti i preferiti fuori dalla zona del pollice | P2 |
 | 1.5 | **Tocco sull'ora = app Sveglia, tocco sulla data = foglio agenda** (eventi + meteo), non l'app Calendario. | ✅ 0.10 | P2 |
 | 1.6 | **Prossimo evento sotto la data** nell'orologio (anteprima del calendario, disattivabile), con priorità agli eventi non "tutto il giorno". | ✅ prossimo evento sotto l'orologio, con gli eventi di tutto il giorno come etichette a parte | P2 |
@@ -158,7 +158,7 @@ cambierebbe la licenza di Onda.
 | 12.6 | **Più icon pack insieme con priorità** (se il primo non ha l'icona, si usa il secondo). | ⬜ | P2 |
 | 12.7 | **Designer delle icone**: per singola app forma, colori, dimensione e posizione dell'icona. | 🟡 forma e immagine sì; colori, scala e spostamento no | P3 |
 | 12.8 | **Orologio componibile**: campi (ora, data, meteo, eventi) in ordine scelto, preset di stile, cifre separate. | 🟡 8 stili fissi | P3 |
-| 12.9 | **Pulsante flottante** con posizione regolabile e feedback mentre lo si trascina. | ⬜ (vedi 1.3) | P2 |
+| 12.9 | **Pulsante flottante** con posizione regolabile e feedback mentre lo si trascina. | 🟡 altezza regolabile (Impostazioni → Alfabeto → Ricerca); manca lo spostamento trascinandolo | P3 |
 | 12.10 | **Impostazioni "Laboratorio"**: soglie di gesti, popup e swipe regolabili per chi vuole tarare la sensibilità. | ⬜ | P3 |
 | 12.11 | **Profili riconosciuti meglio**: lavoro, privato, app clonate dei produttori (Xiaomi, Samsung…) con badge e chiavi stabili. | 🟡 lavoro e Spazio privato sì, cloni no | P2 |
 | 12.12 | **Distribuzione**: release su GitHub e F-Droid, traduzioni su Weblate, schermata delle licenze open source. | 🟡 manca la schermata licenze e Weblate | P3 |
