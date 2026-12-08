@@ -1851,6 +1851,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
             },
             onDismiss = { vm.closeDigest() },
         )
+    }
     folderPopup?.let { id ->
         val group = state.folders.firstOrNull { it.folder.id == id }
         if (group == null) {
@@ -1869,6 +1870,7 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
                 },
                 onDismiss = { folderPopup = null },
             )
+        }
     }
     quickReply?.let { (app, key) ->
         // La notifica più recente con quella chiave (arrivano messaggi nuovi mentre si scrive)

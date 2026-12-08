@@ -106,6 +106,10 @@ class HomeScreensTest(private val variant: ScreenshotKit.Variant) {
         )
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
             DigestContent(held, { pkg -> favorites.firstOrNull { it.packageName == pkg } }, themedIcons = false, onOpen = {}, onClear = {})
+        }
+    }
+
+    @Test
     fun cartellaDalPulsante() = ScreenshotKit.shoot(rule, "cartella_popup", variant) {
         Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomEnd) {
             FolderPopupContent(
