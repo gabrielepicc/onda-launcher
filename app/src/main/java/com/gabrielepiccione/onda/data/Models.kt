@@ -369,6 +369,8 @@ data class Settings(
     val alphabetHotAreaDp: Int = 48,
     /** Mostra i contatti nell'elenco alfabetico, insieme alle app. */
     val contactsInAlphabet: Boolean = false,
+    /** Compleanni dei contatti tra gli eventi di tutto il giorno (sotto l'orologio e nell'agenda). */
+    val contactBirthdays: Boolean = false,
     val hideFavoriteNames: Boolean = false,
     /** Immagini nelle notifiche: miniatura accanto al testo, solo nel popup o mai. */
     val notificationImages: NotificationImages = NotificationImages.THUMBNAIL,

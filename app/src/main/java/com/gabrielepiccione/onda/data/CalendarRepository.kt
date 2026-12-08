@@ -18,22 +18,22 @@ class CalendarRepository(private val context: Context) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
 
     /** La riga sotto l'orologio: il prossimo evento con l'ora nei prossimi [days] giorni e gli eventi di tutto il giorno di oggi. */
-    suspend fun strip(days: Int, excluded: Set<Long>, mode: AllDayMode): DayStrip = withContext(Dispatchers.IO) {
-        if (!hasPermission()) return@withContext DayStrip(null, emptyList())
+    /** [extra]: eventi che non vengono dal calendario (i compleanni dei contatti), uniti a quelli letti. */
+    suspend fun strip(days: Int, excluded: Set<Long>, mode: AllDayMode, extra: List<CalendarEvent> = emptyList()): DayStrip = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         // La finestra parte qualche ora prima di adesso e dall'inizio di oggi: gli eventi di tutto il giorno di oggi ci sono
         val startOfDay = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val read = read(minOf(CalendarLogic.windowStart(now), startOfDay), CalendarLogic.windowEnd(now, days), excluded)
-        CalendarDays.strip(read.events, now, java.time.ZoneId.systemDefault(), mode)
+        val events = if (hasPermission()) read(minOf(CalendarLogic.windowStart(now), startOfDay), CalendarLogic.windowEnd(now, days), excluded).events else emptyList()
+        CalendarDays.strip(events + extra, now, java.time.ZoneId.systemDefault(), mode)
     }
 
     /** Eventi dei prossimi [days] giorni (da oggi), con il colore del calendario (stessa lettura di [read]). */
-    suspend fun upcoming(days: Int, limit: Int = 60, excluded: Set<Long> = emptySet()): List<CalendarEvent> = withContext(Dispatchers.IO) {
-        if (!hasPermission()) return@withContext emptyList()
+    suspend fun upcoming(days: Int, limit: Int = 60, excluded: Set<Long> = emptySet(), extra: List<CalendarEvent> = emptyList()): List<CalendarEvent> = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         val startOfDay = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
         val end = startOfDay + days.coerceIn(1, CalendarLogic.DIAGNOSTIC_DAYS) * 24 * 60 * 60 * 1000L
-        CalendarLogic.sorted(read(startOfDay, end, excluded).events).filterNot { CalendarLogic.isOver(it, now) }.take(limit)
+        val events = if (hasPermission()) read(startOfDay, end, excluded).events else emptyList()
+        CalendarLogic.sorted(events + extra.filter { it.begin < end }).filterNot { CalendarLogic.isOver(it, now) }.take(limit)
     }
 
     /**

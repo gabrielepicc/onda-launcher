@@ -75,7 +75,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 |---|---|---|---|
 | 7.1 | **Meteo**: condizioni attuali nell'orologio, previsioni orarie (24 h) e a 7 giorni nel foglio agenda; posizione attuale o fissa; °C/°F; aggiornamento ogni ~30 minuti. | ✅ 0.10 da Breezy Weather: temperatura nell'orologio, 24 ore e 7 giorni nel foglio agenda; località e unità si scelgono in Breezy Weather | P1 |
 | 7.2 | **Pile di widget**: massimo 4 widget, riordino dal menu della pila; su schermi larghi **due widget affiancati** (opzione "widget a due colonne"). | 🟡 manca la modalità a due colonne; verificare il limite | P3 |
-| 7.3 | **Filtro dei calendari** (scegliere quali calendari mostrare) e compleanni dei contatti. | 🟡 filtro dei calendari fatto; mancano i compleanni dei contatti | P2 |
+| 7.3 | **Filtro dei calendari** (scegliere quali calendari mostrare) e compleanni dei contatti. | ✅ filtro dei calendari e compleanni dei contatti (Impostazioni → Home → Calendario), con gli anni compiuti | P2 |
 | 7.4 | **Player**: copertina presa da quella della schermata di blocco; il player sparisce quando sparisce dalla tendina; tocco sul player = apre il brano in riproduzione; animazione al cambio brano. | 🟡 verificare l'animazione al cambio brano | P3 |
 
 ## 8. Icone e aspetto
