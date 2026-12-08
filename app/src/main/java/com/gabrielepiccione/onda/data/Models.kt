@@ -433,6 +433,8 @@ data class Settings(
     val digestTimesPerDay: Int = 3,
     /** Trattiene anche le notifiche silenziose delle app scelte (serve se si rendono silenziose le app in Android, vedi le impostazioni). */
     val digestIncludeSilent: Boolean = true,
+    /** I messaggi delle conversazioni (chat) arrivano subito anche dalle app del riepilogo. */
+    val digestExcludeConversations: Boolean = true,
     /** Blocca il layout: niente modifiche con la pressione lunga in home. */
     val lockLayout: Boolean = false,
     /** Motore per la ricerca web: SYSTEM, DUCKDUCKGO, STARTPAGE, GOOGLE, ECOSIA, BRAVE. */

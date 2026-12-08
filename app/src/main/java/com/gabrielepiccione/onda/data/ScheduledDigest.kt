@@ -38,11 +38,25 @@ object ScheduledDigest {
      * Si trattiene se l'app è tra quelle scelte e la notifica non è in corso (musica, navigazione, chiamate) né
      * di Onda stessa. Quelle silenziose si trattengono solo se richiesto: non disturbano comunque.
      */
-    fun shouldHold(packageName: String, ownPackage: String, ongoing: Boolean, silent: Boolean, settings: Settings): Boolean =
+    fun shouldHold(
+        packageName: String,
+        ownPackage: String,
+        ongoing: Boolean,
+        silent: Boolean,
+        settings: Settings,
+        category: String? = null,
+        conversation: Boolean = false,
+    ): Boolean =
         packageName != ownPackage &&
             packageName in settings.digestApps &&
             !ongoing &&
+            // Chiamate, sveglie, promemoria e timer arrivano sempre subito
+            category !in ALWAYS_IMMEDIATE &&
+            !(conversation && settings.digestExcludeConversations) &&
             (!silent || settings.digestIncludeSilent)
+
+    /** Categorie di Android (Notification.CATEGORY_*) che non si trattengono mai. */
+    val ALWAYS_IMMEDIATE = setOf("call", "alarm", "reminder", "stopwatch", "navigation", "event")
 
     /** Aggiunge (o aggiorna, a parità di chiave) una notifica trattenuta; la lista resta dalla più recente. */
     fun add(held: List<HeldNotification>, item: HeldNotification): List<HeldNotification> =
@@ -61,6 +75,10 @@ object ScheduledDigest {
         val candidates = (-1L..0L).flatMap { d -> slots.sorted().map { today.plusDays(d).atStartOfDay(now.zone).plusMinutes(it.toLong()) } }
         return candidates.last { !it.isAfter(now) }
     }
+
+    /** Testo dell'ora della prossima consegna, «HH:mm». */
+    fun nextDeliveryLabel(now: ZonedDateTime, slots: List<Int>): String =
+        nextDelivery(now, slots).let { "%02d:%02d".format(it.hour, it.minute) }
 
     /** È ora di consegnare: c'è qualcosa e l'ultimo orario passato è dopo l'ultima consegna. */
     fun isDue(heldCount: Int, lastDeliveredMs: Long, nowMs: Long, zone: ZoneId, slots: List<Int>): Boolean {

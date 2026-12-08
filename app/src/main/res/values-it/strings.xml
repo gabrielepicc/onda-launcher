@@ -1278,6 +1278,9 @@
     <string name="digest_times">Consegne al giorno</string>
     <string name="digest_times_two">Due (9:00, 18:00)</string>
     <string name="digest_times_three">Tre (8:00, 13:00, 19:00)</string>
+    <string name="digest_conversations">Le conversazioni arrivano subito</string>
+    <string name="digest_conversations_sub">I messaggi delle chat non si trattengono mai, anche dalle app del riepilogo</string>
+    <string name="digest_next">prossimo alle %1$s</string>
     <string name="digest_silent">Trattieni anche le notifiche silenziose</string>
     <string name="digest_silent_sub">Serve se hai reso silenziose queste app in Android</string>
     <string name="digest_open">Notifiche trattenute</string>

@@ -1278,6 +1278,9 @@
     <string name="digest_times">Deliveries per day</string>
     <string name="digest_times_two">Twice (9:00, 18:00)</string>
     <string name="digest_times_three">Three times (8:00, 13:00, 19:00)</string>
+    <string name="digest_conversations">Conversations arrive right away</string>
+    <string name="digest_conversations_sub">Chat messages are never held, even from the apps in the summary</string>
+    <string name="digest_next">next at %1$s</string>
     <string name="digest_silent">Hold silent notifications too</string>
     <string name="digest_silent_sub">Needed if you made these apps silent in Android</string>
     <string name="digest_open">Held notifications</string>

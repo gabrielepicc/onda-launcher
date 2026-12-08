@@ -62,7 +62,9 @@ class OndaNotificationListener : NotificationListenerService() {
             val ranking = Ranking()
             currentRanking.getRanking(sbn.key, ranking) && ranking.importance <= NotificationManager.IMPORTANCE_LOW
         }.getOrDefault(false)
-        if (!ScheduledDigest.shouldHold(sbn.packageName, packageName, ongoing, silent, settings)) return false
+        // Conversazione: stile «messaggi» o scorciatoia di conversazione (Android 11+)
+        val conversation = n.extras.containsKey(Notification.EXTRA_MESSAGES) || n.shortcutId != null || n.category == Notification.CATEGORY_MESSAGE
+        if (!ScheduledDigest.shouldHold(sbn.packageName, packageName, ongoing, silent, settings, n.category, conversation)) return false
         if (!groupSummary) {
             val extras = n.extras
             val item = HeldNotification(
