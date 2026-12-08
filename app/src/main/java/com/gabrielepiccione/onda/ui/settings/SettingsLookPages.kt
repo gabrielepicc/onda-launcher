@@ -114,6 +114,11 @@ internal fun StylePage(settings: Settings, status: SettingsStatus, actions: Sett
         ThemeTiles(settings.themeMode) { mode -> onEdit { it.copy(themeMode = mode) } }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             SwitchRow(stringResource(R.string.dynamic_color), stringResource(R.string.dynamic_color_sub), settings.dynamicColor) { v -> onEdit { it.copy(dynamicColor = v) } }
+            if (settings.dynamicColor) {
+                SwitchRow(stringResource(R.string.honest_colors), stringResource(R.string.honest_colors_sub), settings.honestWallpaperColors) { v ->
+                    onEdit { it.copy(honestWallpaperColors = v) }
+                }
+            }
         }
         if (!settings.dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
             Label(stringResource(R.string.accent_color))

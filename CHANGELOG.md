@@ -4,6 +4,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Colori fedeli allo sfondo**: con i colori dinamici, se il colore proposto da Android non viene dallo sfondo (alcuni telefoni usano un blu fisso) Onda ricava la palette dallo sfondo. Si spegne da Impostazioni → Stile.
 - **Icone scelte a mano ricordate per icon pack**: cambiando pack le icone scelte con quello vecchio si mettono da parte e tornano quando si torna a quel pack (anche applicando un tema salvato). Le immagini scelte dalla galleria restano in ogni pack.
 - **Compleanni dei contatti**: nuova opzione nelle impostazioni del calendario; i compleanni salvati in rubrica compaiono come eventi di tutto il giorno sotto l'orologio e nell'agenda («Compleanno di Luca (30)», con gli anni se l'anno è noto). Funziona anche senza account Google e senza permesso del calendario; i dati restano sul telefono.
 - **Pulsante flottante: cartelle e altezza**: tocco, pressione lunga o swipe del pulsante possono aprire una cartella, che compare come popup compatto sopra il pulsante (tocco su un'app per aprirla, tocco fuori per chiudere). Lo stesso vale per i gesti della home. Nuovo cursore «Altezza del pulsante» per portarlo più su, alla portata del pollice.

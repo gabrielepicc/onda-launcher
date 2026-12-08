@@ -144,6 +144,38 @@ object ThemePalette {
         return primary to accent
     }
 
+    /**
+     * Il colore dinamico di sistema è «onesto» se la sua tinta è vicina a uno dei colori dominanti dello sfondo
+     * ([wallpaper], come li dà Android). Su alcuni telefoni il sistema propone un colore fisso (per esempio un blu)
+     * che non ha niente a che fare con lo sfondo: allora la palette si ricava dallo sfondo ([seedFromWallpaper]).
+     * Su uno sfondo grigio o senza colori noti non si può giudicare e il colore di sistema resta.
+     */
+    fun isHonest(systemPrimary: Int, wallpaper: List<Int>): Boolean {
+        val chromatic = wallpaper.filter { isChromatic(it) }
+        if (chromatic.isEmpty()) return true
+        val hue = Hsl.of(systemPrimary).first
+        return chromatic.any { hueDistance(Hsl.of(it).first, hue) <= HONEST_HUE_DEGREES }
+    }
+
+    /** Il colore dello sfondo da cui partire: il primo colore dominante con una tinta riconoscibile. */
+    fun seedFromWallpaper(wallpaper: List<Int>): Int? = wallpaper.firstOrNull { isChromatic(it) } ?: wallpaper.firstOrNull()
+
+    private fun isChromatic(argb: Int): Boolean {
+        val (_, s, l) = Hsl.of(argb)
+        return s >= MIN_CHROMA && l in 0.08..0.92
+    }
+
+    private fun hueDistance(a: Double, b: Double): Double {
+        val d = abs(a - b) % 360.0
+        return if (d > 180.0) 360.0 - d else d
+    }
+
+    /** Distanza massima di tinta tra il colore di sistema e un colore dello sfondo perché valga come «suo». */
+    const val HONEST_HUE_DEGREES = 35.0
+
+    /** Saturazione minima perché un colore dello sfondo abbia una tinta da confrontare. */
+    private const val MIN_CHROMA = 0.15
+
     fun rotateHue(argb: Int, degrees: Double): Int {
         val (h, s, l) = Hsl.of(argb)
         return Hsl.argb(h + degrees, s, l)
