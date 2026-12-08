@@ -84,6 +84,8 @@
     <string name="hide_alphabet_sub">Still active, and visible next to the app list</string>
     <string name="hide_fav_names">Hide favorite names</string>
     <string name="hide_fav_names_sub">Icons only, folders included, to show off your wallpaper</string>
+    <string name="home_rotation">Rotate the home screen</string>
+    <string name="home_rotation_sub">Off: on phones the home stays upright, even when you come back from a landscape app. Tablets always rotate.</string>
     <string name="hide_status_bar">Hide status bar</string>
     <string name="section_gestures">Gestures and feedback</string>
     <string name="swipe_down">Swipe down</string>

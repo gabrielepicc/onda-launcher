@@ -358,6 +358,8 @@ data class Settings(
     /** Tasto Home con la home già in cima e nulla di aperto: apre la ricerca. */
     val homeButtonSearch: Boolean = true,
     val hideStatusBar: Boolean = false,
+    /** Sui telefoni la home ruota con lo schermo (di solito resta verticale; su tablet ruota sempre). */
+    val allowHomeRotation: Boolean = false,
     val hideAlphabet: Boolean = false,
     /** Dimensione delle lettere dell'alfabeto rispetto a quella normale. */
     val alphabetScale: Float = 1f,

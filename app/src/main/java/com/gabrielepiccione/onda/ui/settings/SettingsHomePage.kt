@@ -81,6 +81,9 @@ internal fun HomePage(
     Group(stringResource(R.string.section_layout)) {
         SwitchRow(stringResource(R.string.layout_lock), stringResource(R.string.layout_lock_sub), settings.lockLayout) { v -> onEdit { it.copy(lockLayout = v) } }
         SwitchRow(stringResource(R.string.hide_status_bar), null, settings.hideStatusBar) { v -> onEdit { it.copy(hideStatusBar = v) } }
+        SwitchRow(stringResource(R.string.home_rotation), stringResource(R.string.home_rotation_sub), settings.allowHomeRotation) { v ->
+            onEdit { it.copy(allowHomeRotation = v) }
+        }
         SwitchRow(stringResource(R.string.return_animation), stringResource(R.string.return_animation_sub), settings.returnAnimation) { v -> onEdit { it.copy(returnAnimation = v) } }
     }
 
