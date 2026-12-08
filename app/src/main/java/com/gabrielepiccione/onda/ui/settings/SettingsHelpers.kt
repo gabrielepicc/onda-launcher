@@ -4,6 +4,7 @@ package com.gabrielepiccione.onda.ui.settings
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import com.gabrielepiccione.onda.data.Folder
 import com.gabrielepiccione.onda.data.PrefixKind
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
@@ -166,6 +167,7 @@ internal fun GestureSetting(
     accessibilityEnabled: Boolean,
     onOpen: () -> Unit,
     onChooseApp: (ActionArg) -> Unit,
+    folders: Map<String, Folder> = emptyMap(),
 ) {
     val colors = LocalOndaColors.current
     Column(
@@ -181,6 +183,9 @@ internal fun GestureSetting(
     }
     if (action == GestureAction.OPEN_APP) {
         SettingsItem(stringResource(R.string.gesture_choose_app), allApps.firstOrNull { it.key == appKey }?.label ?: stringResource(R.string.gesture_app_none), onClick = { onChooseApp(ActionArg.APP) })
+    }
+    if (action == GestureAction.OPEN_FOLDER) {
+        SettingsItem(stringResource(R.string.gesture_choose_folder), folders[appKey]?.name ?: stringResource(R.string.gesture_folder_none), onClick = { onChooseApp(ActionArg.FOLDER) })
     }
     if (action == GestureAction.OPEN_SHORTCUT) {
         SettingsItem(stringResource(R.string.gesture_open_shortcut), actionSummary(ActionChoice(action, appKey), allApps, stringResource(R.string.gesture_app_none)), onClick = { onChooseApp(ActionArg.SHORTCUT) })

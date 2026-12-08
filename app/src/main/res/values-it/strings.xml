@@ -351,6 +351,11 @@
     <string name="gesture_lock">Blocca lo schermo</string>
     <string name="gesture_open_app">Apri un\'app</string>
     <string name="gesture_choose_app">Scegli l\'app</string>
+    <string name="gesture_open_folder">Apri una cartella</string>
+    <string name="gesture_choose_folder">Scegli la cartella</string>
+    <string name="gesture_folder_none">Nessuna cartella scelta</string>
+    <string name="search_button_lift">Altezza del pulsante</string>
+    <string name="search_button_lift_base">Di base</string>
     <string name="gesture_app_none">Nessuna app scelta</string>
     <string name="double_tap">Doppio tocco</string>
     <string name="open_animation">Animazione di apertura delle app</string>
