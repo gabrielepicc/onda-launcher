@@ -16,6 +16,7 @@ import com.gabrielepiccione.onda.ui.components.ChoiceRow
 import androidx.compose.material3.RadioButton
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
@@ -133,9 +134,38 @@ internal val TextColorChoices = listOf(0xFFFFFFFF, 0xFFF2EDE4, 0xFF1A1C1E, 0xFF7
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ColorSwatches(choices: List<Long>, selected: Long, onPick: (Long) -> Unit) {
+internal fun ColorSwatches(choices: List<Long>, selected: Long, auto: Color? = null, onPick: (Long) -> Unit) {
     val colors = LocalOndaColors.current
     FlowRow(Modifier.padding(bottom = 4.dp)) {
+        // Primo cerchio: la scelta automatica (valore 0), dipinta con il colore che darebbe adesso
+        if (auto != null) {
+            val isAuto = selected == 0L
+            val description = stringResource(R.string.theme_accent_auto)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .semantics { contentDescription = description }
+                    .selectable(selected = isAuto, role = Role.RadioButton) { onPick(0L) },
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(auto)
+                        .border(if (isAuto) 3.dp else 1.dp, if (isAuto) colors.onWallpaper else colors.panelBorder, CircleShape),
+                ) {
+                    Icon(
+                        if (isAuto) Icons.Filled.Check else Icons.Filled.AutoAwesome,
+                        null,
+                        tint = if (auto.luminance() > 0.5f) Color.Black else Color.White,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
         choices.forEachIndexed { index, argb ->
             val isSelected = selected == argb
             val description = stringResource(R.string.color_option, index + 1, choices.size)

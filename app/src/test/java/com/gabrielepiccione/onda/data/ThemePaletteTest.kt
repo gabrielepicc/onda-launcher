@@ -78,19 +78,20 @@ class ThemePaletteTest {
     }
 
     @Test
-    fun accentFollowsTheChoiceThenTheSystemThenTheHue() {
-        val sysP = 0xFF112233.toInt()
-        val sysA = 0xFF445566.toInt()
+    fun accentFollowsTheChoiceThenTheWallpaperThenThePrimary() {
+        val sysP = 0xFF2A5D8F.toInt()
+        val grey = 0xFF808080.toInt()
+        val paleBlue = 0xFF6F8FA8.toInt()
+        val orange = 0xFFFF8A00.toInt()
         // Scelto dall'utente: vince su tutto
-        assertEquals(0xFFAA0000.toInt(), ThemePalette.resolveSeeds(0xFF7FE3D1, true, 0xFFAA0000, sysP, sysA).second)
-        // Dinamici attivi: primario e accento di sistema
-        assertEquals(sysP to sysA, ThemePalette.resolveSeeds(0xFF7FE3D1, true, 0, sysP, sysA))
-        // Dinamici spenti: primario statico, accento con la tinta ruotata
-        val (p, a) = ThemePalette.resolveSeeds(0xFF7FE3D1, false, 0, sysP, sysA)
-        assertEquals(0xFF7FE3D1.toInt(), p)
-        assertTrue(a != p)
-        // Dinamici senza colore di accento di sistema: ruotato dal primario di sistema
-        assertEquals(ThemePalette.rotateHue(sysP, 40.0), ThemePalette.resolveSeeds(0xFF7FE3D1, true, 0, sysP, null).second)
+        assertEquals(0xFFAA0000.toInt(), ThemePalette.resolveSeeds(0xFF7FE3D1, true, 0xFFAA0000, sysP, listOf(orange)).second)
+        // Dinamici attivi: primario di sistema, accento dal colore più vivo dello sfondo
+        assertEquals(sysP to orange, ThemePalette.resolveSeeds(0xFF7FE3D1, true, 0, sysP, listOf(paleBlue, grey, orange)))
+        // Sfondo grigio o sconosciuto: l'accento è il primario, mai una tinta inventata
+        assertEquals(sysP to sysP, ThemePalette.resolveSeeds(0xFF7FE3D1, true, 0, sysP, listOf(grey)))
+        assertEquals(sysP to sysP, ThemePalette.resolveSeeds(0xFF7FE3D1, true, 0, sysP))
+        // Dinamici spenti: primario statico e accento uguale, lo sfondo non conta
+        assertEquals(0xFF7FE3D1.toInt() to 0xFF7FE3D1.toInt(), ThemePalette.resolveSeeds(0xFF7FE3D1, false, 0, sysP, listOf(orange)))
     }
 
     @Test

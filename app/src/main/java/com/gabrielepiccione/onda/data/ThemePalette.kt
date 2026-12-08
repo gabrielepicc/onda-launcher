@@ -118,31 +118,32 @@ data class PaletteRoles(
  * arriva ad almeno AA (4,5:1), in chiaro e in scuro. Logica pura, testata su JVM.
  */
 object ThemePalette {
-    /** Distanza di tinta usata per l'accento quando non è scelto né dato dal sistema. */
-    private const val AUTO_ACCENT_HUE_SHIFT = 40.0
-
     /** Contrasto minimo tra un contenitore colorato e la superficie. */
     const val CONTAINER_CONTRAST = 1.25
 
     /**
      * Colori di partenza: il primario è quello di sistema (colori dinamici) oppure [staticAccent];
-     * l'accento è quello scelto, altrimenti quello di sistema, altrimenti il primario con la tinta ruotata.
+     * l'accento è quello scelto, altrimenti quello automatico ([autoAccent]).
      */
     fun resolveSeeds(
         staticAccent: Long,
         dynamic: Boolean,
         chosenAccent: Long,
         systemPrimary: Int?,
-        systemAccent: Int?,
+        wallpaper: List<Int> = emptyList(),
     ): Pair<Int, Int> {
         val primary = if (dynamic && systemPrimary != null) systemPrimary else staticAccent.toInt()
-        val accent = when {
-            chosenAccent != 0L -> chosenAccent.toInt()
-            dynamic && systemAccent != null -> systemAccent
-            else -> rotateHue(primary, AUTO_ACCENT_HUE_SHIFT)
-        }
+        val accent = if (chosenAccent != 0L) chosenAccent.toInt() else autoAccent(primary, if (dynamic) wallpaper else emptyList())
         return primary to accent
     }
+
+    /**
+     * Accento automatico: il colore più vivo tra quelli dominanti dello sfondo, così le evidenziazioni
+     * richiamano davvero lo sfondo; su uno sfondo grigio (o senza colori noti) è il primario stesso.
+     * Non si usa il terziario di sistema: Material You lo sceglie apposta di un'altra tinta.
+     */
+    fun autoAccent(primary: Int, wallpaper: List<Int>): Int =
+        wallpaper.filter { isChromatic(it) }.maxByOrNull { Hsl.of(it).second } ?: primary
 
     /**
      * Il colore dinamico di sistema è «onesto» se la sua tinta è vicina a uno dei colori dominanti dello sfondo

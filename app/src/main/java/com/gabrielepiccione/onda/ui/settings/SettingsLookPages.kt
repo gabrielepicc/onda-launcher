@@ -126,14 +126,9 @@ internal fun StylePage(settings: Settings, status: SettingsStatus, actions: Sett
         }
         // Il secondo colore del tema: evidenzia interruttori, lettere e selezioni
         Label(stringResource(R.string.theme_accent_color))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(
-                selected = settings.themeAccent == 0L,
-                onClick = { onEdit { it.copy(themeAccent = 0L) } },
-                label = { Text(stringResource(R.string.theme_accent_auto)) },
-            )
+        ColorSwatches(AccentChoices + ACCENT_EXTRA, settings.themeAccent, auto = LocalAutoAccent.current) { argb ->
+            onEdit { it.copy(themeAccent = argb) }
         }
-        ColorSwatches(AccentChoices + ACCENT_EXTRA, settings.themeAccent) { argb -> onEdit { it.copy(themeAccent = argb) } }
         SettingsSupporting(stringResource(R.string.theme_accent_sub))
         ValueSlider(stringResource(R.string.wallpaper_dim), percentText(settings.wallpaperDim), settings.wallpaperDim, Settings().wallpaperDim, 0f..0.8f) { v -> onEdit { it.copy(wallpaperDim = v) } }
         TextButton(onClick = { actions.wallpaper() }) { Text(stringResource(R.string.change_wallpaper_ellipsis)) }

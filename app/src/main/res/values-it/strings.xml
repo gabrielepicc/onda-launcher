@@ -60,7 +60,7 @@
     <string name="dynamic_color_sub">Prende i colori dallo sfondo</string>
     <string name="honest_colors">Colori fedeli allo sfondo</string>
     <string name="honest_colors_sub">Se il colore di sistema non viene dal tuo sfondo (alcuni telefoni usano un colore fisso), Onda prende i colori dallo sfondo. Spegni per usare sempre quello di sistema.</string>
-    <string name="accent_color">Colore d\'accento</string>
+    <string name="accent_color">Colore principale</string>
     <string name="font">Carattere</string>
     <string name="text_size">Dimensione testo</string>
     <string name="wallpaper_dim">Oscuramento sfondo</string>
@@ -858,7 +858,7 @@
     <string name="alphabet_hot_area">Larghezza della zona di tocco</string>
     <string name="theme_accent_color">Colore d\'accento</string>
     <string name="theme_accent_auto">Automatico</string>
-    <string name="theme_accent_sub">Il tema usa due colori: il primario (pannelli e superfici) e l\'accento (evidenziazioni, interruttori, lettere). Automatico segue i colori di sistema.</string>
+    <string name="theme_accent_sub">Il tema usa due colori: il principale (pannelli e superfici) e l\'accento (evidenziazioni, interruttori, lettere). Automatico (il primo cerchio) prende il colore più vivo del tuo sfondo, oppure il principale se lo sfondo è grigio o i colori dinamici sono spenti.</string>
     <string name="music_wallpaper_label">Sfondo musicale di Onda</string>
     <string name="music_wallpaper_description">Sfondo animato con i colori dell\'album in riproduzione. Non chiede permessi e non usa mai il microfono.</string>
     <string name="music_wallpaper_set">Usa come sfondo di sistema</string>
@@ -1275,7 +1275,7 @@
     <string name="digest_channel">Riepilogo programmato</string>
     <string name="digest_section">Riepilogo programmato</string>
     <string name="digest_explain">Le notifiche delle app scelte escono dalla tendina e arrivano tutte insieme poche volte al giorno. Android suona prima che Onda possa trattenerle: per il silenzio completo rendi silenziose quelle app anche nelle impostazioni delle notifiche di sistema.</string>
-    <string name="digest_apps_add">Aggiungi app al riepilogo</string>
+    <string name="digest_apps_add">Scegli le app del riepilogo</string>
     <string name="digest_apps_sub">Le loro notifiche aspettano la prossima consegna</string>
     <string name="digest_times">Consegne al giorno</string>
     <string name="digest_times_two">Due (9:00, 18:00)</string>
@@ -1291,5 +1291,12 @@
     <plurals name="digest_title">
         <item quantity="one">%d notifica nel riepilogo</item>
         <item quantity="other">%d notifiche nel riepilogo</item>
+    </plurals>
+    <string name="select_all_apps">Seleziona tutte</string>
+    <string name="apps_save_count">Salva (%1$d)</string>
+    <string name="apps_none_found">Nessuna app trovata</string>
+    <plurals name="apps_selected">
+        <item quantity="one">%d app selezionata</item>
+        <item quantity="other">%d app selezionate</item>
     </plurals>
 </resources>
