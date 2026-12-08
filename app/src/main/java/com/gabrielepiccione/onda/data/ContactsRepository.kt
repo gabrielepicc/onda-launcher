@@ -71,6 +71,32 @@ class ContactsRepository(private val context: Context) {
         result.distinctBy { it.id }
     }
 
+    /** Compleanni salvati nella rubrica (tipo «compleanno» degli eventi dei contatti), uno per contatto. */
+    suspend fun birthdays(): List<Birthday> = withContext(Dispatchers.IO) {
+        if (!hasPermission()) return@withContext emptyList()
+        val projection = arrayOf(
+            ContactsContract.Data.CONTACT_ID,
+            ContactsContract.Data.DISPLAY_NAME_PRIMARY,
+            ContactsContract.CommonDataKinds.Event.START_DATE,
+        )
+        val selection = "${ContactsContract.Data.MIMETYPE} = ? AND ${ContactsContract.CommonDataKinds.Event.TYPE} = ?"
+        val args = arrayOf(
+            ContactsContract.CommonDataKinds.Event.CONTENT_ITEM_TYPE,
+            ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY.toString(),
+        )
+        val result = mutableListOf<Birthday>()
+        runCatching {
+            context.contentResolver.query(ContactsContract.Data.CONTENT_URI, projection, selection, args, null)?.use { c ->
+                while (c.moveToNext()) {
+                    val name = c.getString(1)?.takeIf { it.isNotBlank() } ?: continue
+                    val (day, year) = Birthdays.parse(c.getString(2)) ?: continue
+                    result += Birthday(c.getLong(0), name, day, year)
+                }
+            }
+        }
+        result.distinctBy { it.contactId }
+    }
+
     fun open(hit: ContactHit) {
         val uri = ContactsContract.Contacts.getLookupUri(hit.id, hit.lookupKey)
         val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

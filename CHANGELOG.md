@@ -4,6 +4,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Compleanni dei contatti**: nuova opzione nelle impostazioni del calendario; i compleanni salvati in rubrica compaiono come eventi di tutto il giorno sotto l'orologio e nell'agenda («Compleanno di Luca (30)», con gli anni se l'anno è noto). Funziona anche senza account Google e senza permesso del calendario; i dati restano sul telefono.
 - **Pulsante flottante: cartelle e altezza**: tocco, pressione lunga o swipe del pulsante possono aprire una cartella, che compare come popup compatto sopra il pulsante (tocco su un'app per aprirla, tocco fuori per chiudere). Lo stesso vale per i gesti della home. Nuovo cursore «Altezza del pulsante» per portarlo più su, alla portata del pollice.
 - **Correzione: ritorno da un'app**: con la navigazione a gesti, tornando alla home si apriva a volte la ricerca invece dei preferiti (il sistema riattiva il launcher prima del segnale di Home, che sembrava un secondo tocco). Ora la ricerca si apre solo se la home era già davanti e ferma da almeno un secondo e mezzo.
 - **Risposta rapida alle notifiche**: «Rispondi» nel popup apre un piccolo pannello in basso con solo quella notifica (chi scrive, gli ultimi messaggi) e la tastiera già aperta; si invia dal tasto o da «Invio» della tastiera e il pannello si chiude da solo. Prima si apriva il pannello a tutto schermo dell'app, che a volte puntava alla conversazione sbagliata. Tocco sul nome: apre la conversazione nell'app.

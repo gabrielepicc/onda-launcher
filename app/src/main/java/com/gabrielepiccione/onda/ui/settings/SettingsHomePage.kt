@@ -73,7 +73,8 @@ internal fun HomePage(
         }
     }
 
-    CalendarSettings(settings, status.calendarPermission, onEdit, actions::calendarDiagnostics, actions::openCalendarSystemSettings, actions::calendarPermission)
+    CalendarSettings(settings, status.calendarPermission, onEdit, actions::calendarDiagnostics, actions::openCalendarSystemSettings, actions::calendarPermission,
+        status.contactsPermission, actions::contactsPermission)
 
     Group(stringResource(R.string.section_layout)) {
         SwitchRow(stringResource(R.string.layout_lock), stringResource(R.string.layout_lock_sub), settings.lockLayout) { v -> onEdit { it.copy(lockLayout = v) } }

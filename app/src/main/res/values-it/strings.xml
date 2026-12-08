@@ -1140,6 +1140,10 @@
 
     <string name="cal_group">Agenda e calendari</string>
     <string name="cal_next_days">Evento sotto l\'orologio: guarda avanti di</string>
+    <string name="cal_birthdays">Compleanni dei contatti</string>
+    <string name="cal_birthdays_sub">Compaiono come eventi di tutto il giorno, con gli anni se è noto l\'anno di nascita. Letti sul telefono dalla rubrica.</string>
+    <string name="birthday_of">Compleanno di %1$s</string>
+    <string name="birthday_of_age">Compleanno di %1$s (%2$d)</string>
     <string name="cal_shown_title">Calendari da mostrare</string>
     <string name="cal_none_found">Nessun calendario trovato su questo telefono.</string>
     <string name="cal_diag_title">Diagnostica calendario</string>
