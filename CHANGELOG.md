@@ -4,6 +4,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Icone vecchio stile uniformate**: le app con icone non adattive (con tanto margine trasparente o un logo senza sfondo, come Acadèmia o Archero) apparivano più piccole. Ora una tessera piena si allarga alla grandezza delle altre, mentre un logo libero va al centro su uno sfondo chiaro del suo colore. In tutti e due i casi l'icona è ritagliata nella forma di sistema o in quella scelta.
 - **Ricerca più ordinata**: app sempre in cima; azioni, contatti, impostazioni e web con le stesse misure delle righe delle app (icona in un cerchio della stessa grandezza, testo allineato e della stessa taglia). Le azioni si trovano solo dall'inizio di una parola: «che» non propone più «Blocca lo schermo» o «Tendina notifiche».
 - **Correzione: ritorno da un'app in orizzontale**: la home restava a volte girata, con lo sfondo disegnato solo a metà. Ora sul telefono la home resta sempre verticale (come i launcher di sistema); chi vuole la rotazione la accende in Impostazioni → Home → «Ruota la home». Sui tablet ruota sempre.
 - **Riepilogo programmato, eccezioni**: chiamate, sveglie, promemoria e navigazione non si trattengono mai; nuova opzione «Le conversazioni arrivano subito» (attiva) per i messaggi delle chat; nelle impostazioni si vede l'ora della prossima consegna.
