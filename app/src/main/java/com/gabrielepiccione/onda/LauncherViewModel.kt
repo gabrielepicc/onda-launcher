@@ -30,6 +30,9 @@ import com.gabrielepiccione.onda.data.LaunchLog
 import com.gabrielepiccione.onda.data.TriggerType
 import com.gabrielepiccione.onda.data.UsageStatsRepository
 import android.app.Application
+import com.gabrielepiccione.onda.data.Birthdays
+import java.time.LocalDate
+import java.time.ZoneId
 import android.content.pm.ShortcutInfo
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -357,10 +360,22 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshCalendar() {
         viewModelScope.launch {
             val s = settingsRepo.current
-            val strip = calendar.strip(CalendarLogic.nextEventDays(s.nextEventDays), s.calendarsExcluded, s.allDayMode)
+            val nextDays = CalendarLogic.nextEventDays(s.nextEventDays)
+            val birthdays = if (s.contactBirthdays) birthdayEvents(maxOf(nextDays, s.agendaDays)) else emptyList()
+            val strip = calendar.strip(nextDays, s.calendarsExcluded, s.allDayMode, birthdays)
             _nextEvent.value = strip.timed
             _allDayToday.value = strip.labels
-            _agenda.value = if (s.showAgenda) calendar.upcoming(s.agendaDays, excluded = s.calendarsExcluded) else emptyList()
+            _agenda.value = if (s.showAgenda) calendar.upcoming(s.agendaDays, excluded = s.calendarsExcluded, extra = birthdays) else emptyList()
+        }
+    }
+
+    /** Compleanni dei contatti nei prossimi [days] giorni, come eventi di tutto il giorno («Compleanno di Luca (30)»). */
+    private suspend fun birthdayEvents(days: Int): List<CalendarEvent> {
+        val res = getApplication<Application>().resources
+        val zone = ZoneId.systemDefault()
+        return Birthdays.between(contacts.birthdays(), LocalDate.now(zone), days.coerceAtLeast(1)).map { b ->
+            val title = b.age?.let { res.getString(R.string.birthday_of_age, b.birthday.name, it) } ?: res.getString(R.string.birthday_of, b.birthday.name)
+            Birthdays.toEvent(b, title, zone)
         }
     }
 
