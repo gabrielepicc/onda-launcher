@@ -1135,6 +1135,10 @@
 
     <string name="cal_group">Agenda and calendars</string>
     <string name="cal_next_days">Next event under the clock: look ahead</string>
+    <string name="cal_birthdays">Contact birthdays</string>
+    <string name="cal_birthdays_sub">Shown as all-day events, with the age when the year is known. Read on the phone from your contacts.</string>
+    <string name="birthday_of">%1$s\'s birthday</string>
+    <string name="birthday_of_age">%1$s\'s birthday (%2$d)</string>
     <string name="cal_shown_title">Calendars to show</string>
     <string name="cal_none_found">No calendar found on this phone.</string>
     <string name="cal_diag_title">Calendar diagnostics</string>
