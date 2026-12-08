@@ -5,6 +5,7 @@ package com.gabrielepiccione.onda.core.icons
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
@@ -12,6 +13,7 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import kotlin.math.abs
 import kotlin.math.max
@@ -80,13 +82,20 @@ object IconRenderer {
 
     /**
      * Disegna un'icona nella forma richiesta. Le icone adattive usano i loro livelli;
-     * quelle "vecchie" vengono rimpicciolite su uno sfondo del loro colore dominante.
+     * quelle "vecchie" si portano alla stessa grandezza ([legacy]).
      */
     fun render(drawable: Drawable, shape: IconShape, sizePx: Int): Bitmap {
         val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         if (shape == IconShape.SYSTEM) {
-            drawable.drawInto(canvas, Rect(0, 0, sizePx, sizePx))
+            if (drawable is AdaptiveIconDrawable) drawable.drawInto(canvas, Rect(0, 0, sizePx, sizePx))
+            else {
+                // Ritagliata nella forma di sistema (la stessa maschera delle icone adattive)
+                val mask = Path(AdaptiveIconDrawable(ColorDrawable(Color.WHITE), null).iconMask)
+                mask.transform(Matrix().apply { setScale(sizePx / 100f, sizePx / 100f) })
+                canvas.clipPath(mask)
+                legacy(drawable, sizePx, canvas) { bg -> canvas.drawColor(bg) }
+            }
             return bmp
         }
         val path = shapePath(shape, sizePx.toFloat())
@@ -99,13 +108,36 @@ object IconRenderer {
             drawable.background?.drawInto(canvas, bounds)
             drawable.foreground?.drawInto(canvas, bounds)
         } else {
-            val src = drawable.toBitmapSafe(sizePx)
-            canvas.drawColor(lighten(dominantColor(src), 0.85f))
-            val pad = (sizePx * 0.18f).toInt()
-            canvas.drawBitmap(src, null, Rect(pad, pad, sizePx - pad, sizePx - pad), Paint(Paint.FILTER_BITMAP_FLAG))
+            legacy(drawable, sizePx, canvas) { bg -> canvas.drawColor(bg) }
         }
         canvas.restore()
         return bmp
+    }
+
+    /**
+     * Icona non adattiva portata alla grandezza delle altre ([LegacyIconFit]): una tessera piena si allarga
+     * a tutto lo spazio; un logo libero va al centro su uno sfondo chiaro del suo colore, disegnato da [background].
+     */
+    private fun legacy(drawable: Drawable, sizePx: Int, canvas: Canvas, background: (Int) -> Unit) {
+        val src = drawable.toBitmapSafe(sizePx)
+        val px = IntArray(sizePx * sizePx)
+        src.getPixels(px, 0, sizePx, 0, 0, sizePx, sizePx)
+        val fit = LegacyIconFit.analyze(px, sizePx, sizePx)
+        val crop = Rect(fit.left, fit.top, fit.right, fit.bottom)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+        when (fit.kind) {
+            LegacyIconFit.Kind.EMPTY -> Unit
+            LegacyIconFit.Kind.TILE -> canvas.drawBitmap(src, crop, Rect(0, 0, sizePx, sizePx), paint)
+            LegacyIconFit.Kind.LOGO -> {
+                background(lighten(dominantColor(src), 0.85f))
+                val box = sizePx * LegacyIconFit.LOGO_SCALE
+                val scale = box / max(crop.width(), crop.height())
+                val w = crop.width() * scale
+                val h = crop.height() * scale
+                val dst = RectF((sizePx - w) / 2f, (sizePx - h) / 2f, (sizePx + w) / 2f, (sizePx + h) / 2f)
+                canvas.drawBitmap(src, crop, dst, paint)
+            }
+        }
     }
 
     /**
