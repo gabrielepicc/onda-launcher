@@ -562,6 +562,8 @@ data class Settings(
     val iconStyle: String = "ORIGINAL",
     /** Icona scelta a mano per singola app: chiave app -> "pacchetto_pack|nome_drawable". */
     val iconOverrides: Map<String, String> = emptyMap(),
+    /** Scelte a mano degli altri icon pack (pack → come [iconOverrides]), riprese tornando a quel pack (vedi [IconPackMemory]). */
+    val iconOverridesByPack: Map<String, Map<String, String>> = emptyMap(),
     /** Forma scelta per singola app: chiave app -> nome di [com.gabrielepiccione.onda.core.icons.IconShape]. */
     val iconShapeOverrides: Map<String, String> = emptyMap(),
     val themedIcons: Boolean = false,
