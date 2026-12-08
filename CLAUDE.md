@@ -58,7 +58,8 @@ nomi, icone o grafica di Niagara.
 
 ## Verifica
 CI di GitHub Actions (`.github/workflows/build-apk.yml`): `recordRoborazziDebug` (test JVM + screenshot), `lintRelease`,
-`ktlintCheck`, `assembleRelease`. **Ogni modifica visiva si verifica da soli sugli screenshot** (artefatto `screenshots`, test in
+`ktlintCheck`, `assembleRelease`, in tre lavori paralleli (~3-4 min). Gira solo sulle PR e su `main`: il push di un branch
+senza PR non avvia la CI, quindi aprire la PR subito dopo il push. **Ogni modifica visiva si verifica da soli sugli screenshot** (artefatto `screenshots`, test in
 `app/src/test/.../screens/`, varianti scuro/chiaro/carattere 1,3; dettagli in `docs/architecture.md`): guardarli prima di chiedere.
 ```bash
 # stato dell'ultima run di un branch
