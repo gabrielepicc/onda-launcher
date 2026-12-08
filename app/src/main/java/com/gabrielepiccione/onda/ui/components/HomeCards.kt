@@ -5,7 +5,6 @@
 package com.gabrielepiccione.onda.ui.components
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import com.gabrielepiccione.onda.util.LocalUiClock
 import com.gabrielepiccione.onda.util.LocalNow
 import com.gabrielepiccione.onda.data.UiTime
@@ -99,6 +98,11 @@ import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.withStyle
+import com.gabrielepiccione.onda.data.ClockDateLine
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -169,37 +173,15 @@ fun ClockHeader(
         ClockFace(now, style, scale, textAlign, seconds)
         // Bersaglio di tocco da 48 dp con altezza minima interna, senza margini esterni. Data, batteria e meteo vanno a capo
         // interi quando lo spazio è stretto (widget accanto all'orologio): mai una lettera per riga
-        FlowRow(modifier = Modifier.heightIn(min = 48.dp)) {
-            Text(
-                now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale)).replaceFirstChar { it.titlecase(locale) },
-                color = colors.onWallpaperMuted,
-                style = MaterialTheme.typography.titleMedium.copy(shadow = shadow),
-                textAlign = textAlign,
-                softWrap = false,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onDate).padding(vertical = 2.dp),
-            )
-            if (showBattery) {
-                val battery = rememberBatteryState()
-                if (battery.level >= 0) {
-                    Text(
-                        "  ·  " + (if (battery.charging) "⚡" else "") + "${battery.level}%",
-                        color = if (!battery.charging && battery.level <= 15) MaterialTheme.colorScheme.error else colors.onWallpaperMuted,
-                        style = MaterialTheme.typography.titleMedium.copy(shadow = shadow),
-                        softWrap = false,
-                        modifier = Modifier.padding(vertical = 2.dp),
-                    )
-                }
-            }
-            if (temperature != null) {
-                Text(
-                    "  ·  " + stringResource(R.string.weather_degrees, temperature),
-                    color = colors.onWallpaperMuted,
-                    style = MaterialTheme.typography.titleMedium.copy(shadow = shadow),
-                    softWrap = false,
-                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onDate).padding(vertical = 2.dp),
-                )
-            }
-        }
+        DateInfoLine(
+            now = now,
+            locale = locale,
+            showBattery = showBattery,
+            temperature = temperature,
+            textAlign = textAlign,
+            horizontal = horizontal,
+            onDate = onDate,
+        )
         // Oggi solo eventi di tutto il giorno: la riga mostra quelli, non «Nessun evento»
         if (allDayLabels.isNotEmpty()) {
             AllDayChips(allDayLabels, onEvent, max = CalendarDays.MAX_STRIP_LABELS, onMore = onDate)
@@ -781,3 +763,61 @@ internal fun androidx.compose.ui.text.TextStyle.tight(): androidx.compose.ui.tex
         trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.Both,
     ),
 )
+
+/**
+ * Data, batteria e meteo sotto l'orologio. La disposizione si calcola sulla larghezza disponibile ([ClockDateLine]):
+ * la data si accorcia solo se non sta intera, gli altri elementi vanno a capo interi e mai con il «·» davanti.
+ */
+@Composable
+private fun DateInfoLine(
+    now: LocalDateTime,
+    locale: Locale,
+    showBattery: Boolean,
+    temperature: Int?,
+    textAlign: TextAlign,
+    horizontal: Alignment.Horizontal,
+    onDate: () -> Unit,
+) {
+    val colors = LocalOndaColors.current
+    val style = MaterialTheme.typography.titleMedium.copy(shadow = LocalTextShadow.current)
+    val dates = DATE_PATTERNS.map { p -> now.format(DateTimeFormatter.ofPattern(p, locale)).replaceFirstChar { it.titlecase(locale) } }
+    val extras = buildList {
+        if (showBattery) {
+            val battery = rememberBatteryState()
+            if (battery.level >= 0) {
+                val low = !battery.charging && battery.level <= 15
+                add((if (battery.charging) "⚡" else "") + "${battery.level}%" to (if (low) MaterialTheme.colorScheme.error else colors.onWallpaperMuted))
+            }
+        }
+        if (temperature != null) add(stringResource(R.string.weather_degrees, temperature) to colors.onWallpaperMuted)
+    }
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+        fun width(t: String) = measurer.measure(t, style, maxLines = 1, softWrap = false).size.width.toFloat()
+        val max = constraints.maxWidth.toFloat()
+        val layout = ClockDateLine.layout(dates.map(::width), extras.map { width(it.first) }, width(SEPARATOR), max)
+        Column(horizontalAlignment = horizontal, modifier = Modifier.fillMaxWidth()) {
+            layout.lines.forEach { line ->
+                val text = buildAnnotatedString {
+                    line.forEachIndexed { pos, i ->
+                        if (pos > 0) withStyle(SpanStyle(color = colors.onWallpaperMuted)) { append(SEPARATOR) }
+                        val (t, c) = if (i == 0) dates[layout.dateVariant] to colors.onWallpaperMuted else extras[i - 1]
+                        withStyle(SpanStyle(color = c)) { append(t) }
+                    }
+                }
+                Text(
+                    text,
+                    style = style,
+                    textAlign = textAlign,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onDate).padding(vertical = 2.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Forme della data, dalla più lunga: «Mercoledì 9 dicembre», «Mer 9 dic», «9 dic». */
+private val DATE_PATTERNS = listOf("EEEE d MMMM", "EEE d MMM", "d MMM")
+private const val SEPARATOR = "  ·  "
