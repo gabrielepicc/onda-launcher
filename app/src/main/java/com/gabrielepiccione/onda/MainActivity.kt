@@ -491,6 +491,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         pendingWidgetId = savedInstanceState?.getInt(KEY_PENDING, -1) ?: -1
+        // Aperta dalla notifica del riepilogo programmato con il launcher chiuso
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_DIGEST, false)) vm.requestDigest()
 
         setContent {
             val state by vm.state.collectAsStateWithLifecycle()
@@ -649,6 +651,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
         }
         // App aperta fuori dal launcher che ha bisogno della pausa di Usage Breaker
         intent.getStringExtra(EXTRA_PAUSE_PACKAGE)?.let { vm.requestPause(it) }
+        if (intent.getBooleanExtra(EXTRA_OPEN_DIGEST, false)) {
+            intent.removeExtra(EXTRA_OPEN_DIGEST)
+            vm.requestDigest()
+        }
         // App bloccata aperta fuori dal launcher: si spiega il blocco
         intent.getStringExtra(EXTRA_BLOCK_PACKAGE)?.let { pkg ->
             vm.requestBlock(BlockNotice(pkg, intent.getStringExtra(EXTRA_BLOCK_NAME).orEmpty(), intent.getIntExtra(EXTRA_BLOCK_UNTIL, -1).takeIf { it >= 0 }))
@@ -857,6 +863,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
         /** Pacchetto per cui mostrare la pausa (dal servizio di accessibilità). */
         const val WALLPAPER_QUALITY = 92
         const val EXTRA_PAUSE_PACKAGE = "onda.pause_package"
+        const val EXTRA_OPEN_DIGEST = "onda.open_digest"
         const val EXTRA_BLOCK_PACKAGE = "onda.block_package"
         const val EXTRA_BLOCK_NAME = "onda.block_name"
         const val EXTRA_BLOCK_UNTIL = "onda.block_until"

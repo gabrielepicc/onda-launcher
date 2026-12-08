@@ -473,6 +473,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     val pauseRequests: SharedFlow<String> = _pauseRequests
     fun requestPause(packageName: String) { _pauseRequests.tryEmit(packageName) }
 
+    /** Apertura del riepilogo programmato (dalla sua notifica o dalle impostazioni). */
+    private val _digestOpen = MutableStateFlow(false)
+    val digestOpen: StateFlow<Boolean> = _digestOpen.asStateFlow()
+    fun requestDigest() { _digestOpen.value = true }
+    fun closeDigest() { _digestOpen.value = false }
+
     private val _blockRequests = MutableSharedFlow<BlockNotice>(extraBufferCapacity = 1)
     /** App bloccate aperte fuori dal launcher: si mostra perché non si aprono. */
     val blockRequests: SharedFlow<BlockNotice> = _blockRequests

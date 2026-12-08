@@ -60,7 +60,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 
 | # | Comportamento di Niagara | Onda oggi | Priorità |
 |---|---|---|---|
-| 5.1 | **Riepilogo notifiche vero**: le notifiche delle app scelte vengono **trattenute** (tolte dalla tendina) e consegnate in un unico gruppo 2–3 volte al giorno (dopo 5,5–6,5 ore, sempre allo scoccare dell'ora). Opzione "riassumi anche le notifiche silenziose"; "Svuota" fa ripartire il conteggio. | 🟡 Onda mostra solo un blocco con il conteggio; non trattiene né riconsegna | P2 |
+| 5.1 | **Riepilogo notifiche vero**: le notifiche delle app scelte vengono **trattenute** (tolte dalla tendina) e consegnate in un unico gruppo 2–3 volte al giorno (dopo 5,5–6,5 ore, sempre allo scoccare dell'ora). Opzione "riassumi anche le notifiche silenziose"; "Svuota" fa ripartire il conteggio. | ✅ «Riepilogo programmato» (Impostazioni → Home): le notifiche delle app scelte escono dalla tendina e arrivano in un'unica notifica 2 o 3 volte al giorno; «Svuota» riparte da zero. Limite: il suono parte prima che Onda le trattenga (consiglio di silenziare l'app in Android) | P2 |
 | 5.2 | **Pressione lunga su una notifica** → disattivare le notifiche di quell'app (scorciatoia alle impostazioni di sistema). | 🟡 verificare | P3 |
 
 ## 6. Benessere digitale

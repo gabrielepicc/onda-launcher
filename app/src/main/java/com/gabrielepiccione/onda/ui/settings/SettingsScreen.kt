@@ -140,6 +140,9 @@ interface SettingsActions {
     suspend fun calendarDiagnostics(): CalendarDiagnostics = CalendarDiagnostics(false, emptyList())
     /** Apre le impostazioni di sistema dove si attiva la sincronizzazione dei calendari. */
     fun openCalendarSystemSettings() {}
+
+    /** Apre il riepilogo programmato con le notifiche trattenute. */
+    fun openDigest() {}
     /** Il widget con questo id esiste ancora (dopo una reinstallazione gli id vanno persi). */
     fun widgetExists(id: Int): Boolean = true
     /** Nome di un widget ospitato, null se non si conosce. */

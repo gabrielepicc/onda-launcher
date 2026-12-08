@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.gabrielepiccione.onda.service.AutomationEngine
 import com.gabrielepiccione.onda.service.ProfileSuggestionWorker
+import com.gabrielepiccione.onda.service.DigestWorker
 
 class OndaApp : Application() {
 
@@ -50,6 +51,12 @@ class OndaApp : Application() {
         // Il promemoria dei profili suggeriti esiste solo con "Suggerisci profili" acceso
         scope.launch {
             settings.settings.map { it.profileSuggest.enabled }.distinctUntilChanged().collect { ProfileSuggestionWorker.syncSchedule(this@OndaApp, it) }
+        }
+        // Riepilogo programmato: la consegna si programma solo se c'è almeno un'app scelta
+        scope.launch {
+            settings.settings.map { it.digestApps.isNotEmpty() to it.digestTimesPerDay }.distinctUntilChanged().collect { (on, times) ->
+                DigestWorker.sync(this@OndaApp, on, times)
+            }
         }
         // Solo chi ha attivato il backup automatico ha un controllo periodico
         if (settings.current.autoBackupUri.isNotBlank()) Backups.syncSchedule(this, enabled = true)

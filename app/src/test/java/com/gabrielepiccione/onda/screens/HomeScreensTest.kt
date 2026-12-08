@@ -19,7 +19,9 @@ import com.gabrielepiccione.onda.data.Settings
 import com.gabrielepiccione.onda.data.WidgetManager
 import com.gabrielepiccione.onda.ui.components.AppListRow
 import com.gabrielepiccione.onda.ui.components.FavoriteRow
+import com.gabrielepiccione.onda.data.HeldNotification
 import com.gabrielepiccione.onda.ui.sheets.AppQuickPopup
+import com.gabrielepiccione.onda.ui.sheets.DigestContent
 import com.gabrielepiccione.onda.ui.sheets.QuickReplyContent
 import org.junit.Rule
 import org.junit.Test
@@ -89,6 +91,19 @@ class HomeScreensTest(private val variant: ScreenshotKit.Variant) {
                 onDismiss = {},
                 autoFocus = false,
             )
+        }
+    }
+
+    @Test
+    fun riepilogoProgrammato() = ScreenshotKit.shoot(rule, "riepilogo_programmato", variant) {
+        val now = System.currentTimeMillis()
+        val held = listOf(
+            HeldNotification("1", "pkg.whatsapp", "Offerte della settimana", "Sconti fino al 40% su tutto il reparto", now - 600_000),
+            HeldNotification("2", "pkg.whatsapp", "Nuovo episodio", "", now - 3_600_000),
+            HeldNotification("3", "pkg.spotify", "Il tuo riepilogo musicale", "Scopri cosa hai ascoltato quest'anno", now - 7_200_000),
+        )
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            DigestContent(held, { pkg -> favorites.firstOrNull { it.packageName == pkg } }, themedIcons = false, onOpen = {}, onClear = {})
         }
     }
 

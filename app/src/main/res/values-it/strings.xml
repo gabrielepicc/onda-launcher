@@ -1259,4 +1259,21 @@
     <string name="hidden_in_search_sub">Scrivendo il nome nella ricerca compaiono lo stesso</string>
     <string name="hidden_in_search_protected">Le app nascoste protette non compaiono mai nella ricerca</string>
     <string name="work_paused">Lavoro · in pausa</string>
+    <string name="digest_channel">Riepilogo programmato</string>
+    <string name="digest_section">Riepilogo programmato</string>
+    <string name="digest_explain">Le notifiche delle app scelte escono dalla tendina e arrivano tutte insieme poche volte al giorno. Android suona prima che Onda possa trattenerle: per il silenzio completo rendi silenziose quelle app anche nelle impostazioni delle notifiche di sistema.</string>
+    <string name="digest_apps_add">Aggiungi app al riepilogo</string>
+    <string name="digest_apps_sub">Le loro notifiche aspettano la prossima consegna</string>
+    <string name="digest_times">Consegne al giorno</string>
+    <string name="digest_times_two">Due (9:00, 18:00)</string>
+    <string name="digest_times_three">Tre (8:00, 13:00, 19:00)</string>
+    <string name="digest_silent">Trattieni anche le notifiche silenziose</string>
+    <string name="digest_silent_sub">Serve se hai reso silenziose queste app in Android</string>
+    <string name="digest_open">Notifiche trattenute</string>
+    <string name="digest_clear">Svuota</string>
+    <string name="digest_empty">Nessuna notifica trattenuta al momento.</string>
+    <plurals name="digest_title">
+        <item quantity="one">%d notifica nel riepilogo</item>
+        <item quantity="other">%d notifiche nel riepilogo</item>
+    </plurals>
 </resources>

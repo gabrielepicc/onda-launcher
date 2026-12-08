@@ -37,6 +37,9 @@ import com.gabrielepiccione.onda.data.ContextProfile
 import com.gabrielepiccione.onda.data.ProfileSuggestion
 import com.gabrielepiccione.onda.data.UsageProfiles
 import com.gabrielepiccione.onda.service.UsageReader
+import com.gabrielepiccione.onda.service.DigestWorker
+import com.gabrielepiccione.onda.data.DigestStore
+import androidx.compose.runtime.collectAsState
 import com.gabrielepiccione.onda.data.DiscoveryTips
 import com.gabrielepiccione.onda.data.GrayscaleMode
 import com.gabrielepiccione.onda.data.TipSignals
@@ -1629,6 +1632,8 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
                         override fun usageAccess() = callbacks.openUsageAccess()
                         override fun accessibility() = withRestrictedHelp(callbacks::openAccessibilitySettings)
                         override suspend fun calendarDiagnostics() = vm.calendar.diagnostics()
+                        override fun openDigest() = vm.requestDigest()
+
                         override fun openCalendarSystemSettings() {
                             runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_SYNC_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
                         }
@@ -1818,6 +1823,31 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     }
 
     // ---------------- FOGLI MODALI ----------------
+    val digestOpen by vm.digestOpen.collectAsState()
+    if (digestOpen) {
+        LaunchedEffect(Unit) {
+            DigestStore.load(context)
+            DigestWorker.dismiss(context)
+        }
+        val held by DigestStore.held.collectAsState()
+        DigestSheet(
+            held = held,
+            appOf = { pkg -> state.allApps.firstOrNull { it.packageName == pkg && !it.isWorkProfile } ?: state.allApps.firstOrNull { it.packageName == pkg } },
+            themedIcons = settings.themedIcons,
+            onOpen = { n ->
+                val original = DigestStore.intentOf(n.key)
+                val opened = original != null && runCatching { original.send() }.isSuccess
+                if (!opened) state.allApps.firstOrNull { it.packageName == n.packageName }?.let { launchApp(it) }
+                DigestStore.remove(context, n.key)
+                vm.closeDigest()
+            },
+            onClear = {
+                DigestStore.clear(context)
+                vm.closeDigest()
+            },
+            onDismiss = { vm.closeDigest() },
+        )
+    }
     quickReply?.let { (app, key) ->
         // La notifica più recente con quella chiave (arrivano messaggi nuovi mentre si scrive)
         val item = state.notifications[app.packageName].orEmpty().firstOrNull { it.key == key }
