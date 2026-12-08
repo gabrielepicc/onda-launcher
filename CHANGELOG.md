@@ -4,6 +4,8 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Correzione: data sotto l'orologio tagliata**: con un widget accanto la data veniva troncata e la batteria finiva sotto con il «·» davanti. Ora la data si accorcia solo se non sta intera («Mer 9 dic»), mentre batteria e meteo vanno a capo interi e senza separatore iniziale.
+- **Correzione: scheda agenda che si trascinava**: con una sola scheda sotto l'orologio si poteva trascinare di lato, e a volte restava tagliata; ora è ferma.
 - **Icone vecchio stile uniformate**: le app con icone non adattive (con tanto margine trasparente o un logo senza sfondo, come Acadèmia o Archero) apparivano più piccole. Ora una tessera piena si allarga alla grandezza delle altre, mentre un logo libero va al centro su uno sfondo chiaro del suo colore. In tutti e due i casi l'icona è ritagliata nella forma di sistema o in quella scelta.
 - **Accento automatico rifatto**: prima prendeva il colore terziario di sistema (di proposito di un'altra tinta) o ruotava il colore a caso; ora prende il colore più vivo dello sfondo, oppure il colore principale se lo sfondo è grigio o i colori dinamici sono spenti. «Automatico» è il primo cerchio della scelta e mostra il colore che darebbe; il primo selettore (a colori dinamici spenti) si chiama ora «Colore principale».
 - **Scelta delle app più comoda**: il popup per scegliere più app (riepilogo, cartelle) ha «Seleziona tutte» (agisce sulle app filtrate dalla ricerca), il conteggio delle scelte, righe colorate per quelle spuntate e il pulsante pieno. Nel riepilogo mostra tutte le app con quelle già incluse spuntate: si aggiungono e si tolgono nello stesso posto.

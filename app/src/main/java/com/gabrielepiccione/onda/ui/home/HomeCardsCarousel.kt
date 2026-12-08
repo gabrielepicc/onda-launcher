@@ -118,13 +118,7 @@ fun HomeCardsCarousel(
         wasPlaying[0] = playing
     }
     Column(modifier.fillMaxWidth()) {
-        HorizontalPager(
-            state = pager,
-            // Ogni scheda è intera: la successiva non si intravede tagliata, ci sono i puntini
-            pageSpacing = 8.dp,
-            modifier = Modifier.fillMaxWidth(),
-        ) { index ->
-            val page = pages[index]
+        val pageContent: @Composable (CardPage) -> Unit = { page ->
             Box(Modifier.padding(horizontal = 4.dp, vertical = 6.dp)) {
                 when (page) {
                     CardPage.MEDIA -> if (media != null) {
@@ -146,6 +140,17 @@ fun HomeCardsCarousel(
                     CardPage.NOTIFICATIONS -> SummaryPage(digest, appOf, labelOf, themedIcons, highlighted == page.block, callbacks)
                 }
             }
+        }
+        // Una sola scheda: niente pager, così non si trascina di lato (e non si taglia) senza niente accanto
+        if (pages.size == 1) {
+            pageContent(pages[0])
+        } else {
+            HorizontalPager(
+                state = pager,
+                // Ogni scheda è intera: la successiva non si intravede tagliata, ci sono i puntini
+                pageSpacing = 8.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) { index -> pageContent(pages[index]) }
         }
         if (HomeCarousel.showDots(pages.size)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), modifier = Modifier.fillMaxWidth().padding(top = 2.dp)) {
