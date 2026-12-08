@@ -34,6 +34,7 @@ import androidx.core.content.FileProvider
 import com.gabrielepiccione.onda.data.AppPopups
 import com.gabrielepiccione.onda.data.AutoBackup
 import com.gabrielepiccione.onda.data.Backups
+import com.gabrielepiccione.onda.data.WidgetRestore
 import com.gabrielepiccione.onda.data.FolderIcons
 import android.Manifest
 import android.app.Activity
@@ -41,6 +42,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Process
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.setContent
@@ -140,6 +142,57 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
                 }.getOrDefault(false)
             }
             toast(getString(if (ok) R.string.toast_restored else R.string.toast_restore_failed))
+            if (ok) restorePendingWidgets()
+        }
+    }
+
+    /** Widget del ripristino in attesa del consenso di Android: segnaposto e id nuovo. */
+    private var restoringWidget: Pair<Int, Int>? = null
+
+    /**
+     * Ricrea i widget di un backup ripristinato, uno alla volta: se Android lo consente si collegano da soli,
+     * altrimenti si chiede il consenso (con «Consenti sempre» basta la prima volta). Quelli la cui app non c'è
+     * spariscono. La configurazione interna dei widget va rifatta a mano.
+     */
+    @Suppress("DEPRECATION")
+    private fun restorePendingWidgets() {
+        if (restoringWidget != null) return
+        val pending = vm.settingsRepo.current.pendingWidgets
+        if (pending.isEmpty()) return
+        val providers = widgets.providers()
+        val me = Process.myUserHandle()
+        for ((placeholder, key) in pending) {
+            val provider = providers.firstOrNull {
+                it.info.provider.flattenToString() == WidgetRestore.component(key) && (it.info.profile != me) == WidgetRestore.isWork(key)
+            }
+            if (provider == null) {
+                vm.updateSettings { WidgetRestore.remap(it, mapOf(placeholder to null)) }
+                continue
+            }
+            val id = widgets.allocateId()
+            if (widgets.bindIfAllowed(id, provider)) {
+                vm.updateSettings { WidgetRestore.remap(it, mapOf(placeholder to id)) }
+                continue
+            }
+            restoringWidget = placeholder to id
+            val started = runCatching { startActivityForResult(widgets.bindPermissionIntent(id, provider), REQ_RESTORE_BIND) }.isSuccess
+            if (started) return
+            restoringWidget = null
+            widgets.deleteId(id)
+            vm.updateSettings { WidgetRestore.remap(it, mapOf(placeholder to null)) }
+        }
+    }
+
+    /** Risposta al consenso per un widget del ripristino; un rifiuto rinuncia a tutti quelli rimasti. */
+    private fun onRestoreBindResult(ok: Boolean) {
+        val (placeholder, id) = restoringWidget ?: return
+        restoringWidget = null
+        if (ok) {
+            vm.updateSettings { WidgetRestore.remap(it, mapOf(placeholder to id)) }
+            restorePendingWidgets()
+        } else {
+            widgets.deleteId(id)
+            vm.updateSettings { s -> WidgetRestore.remap(s, s.pendingWidgets.keys.associateWith { null }) }
         }
     }
 
@@ -513,6 +566,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
         uiClock.refresh()
         vm.traceMark(TraceMark.RESUME, now())
         refreshStatus()
+        // Widget di un ripristino rimasti da ricollegare (per esempio se Onda è stata chiusa a metà)
+        restorePendingWidgets()
         afterFirstFrame { if (vm.visible.value) refreshSlowStuff() }
     }
 
@@ -775,6 +830,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
                 configureOrAdd(id)
             } else cancelPending()
             REQ_CONFIGURE -> if (resultCode == Activity.RESULT_OK && id != -1) addPending(id) else cancelPending()
+            REQ_RESTORE_BIND -> onRestoreBindResult(resultCode == Activity.RESULT_OK)
         }
     }
 
@@ -791,6 +847,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
 
         const val REQ_BIND = 4101
         const val REQ_CONFIGURE = 4102
+        const val REQ_RESTORE_BIND = 4103
         const val KEY_PENDING = "pending_widget"
         const val ICON_IMAGE_SIZE = 256
     }

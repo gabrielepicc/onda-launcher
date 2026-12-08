@@ -582,6 +582,10 @@ data class Settings(
     val pinnedShortcuts: List<PinnedShortcut> = emptyList(),
     /** Pile di widget in home; i loro widget non compaiono in [widgetIds]. */
     val widgetStacks: List<WidgetStack> = emptyList(),
+    /** Solo nei backup: per ogni id di widget, il widget che era (vedi [WidgetRestore.providerKey]). */
+    val widgetProviders: Map<Int, String> = emptyMap(),
+    /** Dopo un ripristino: segnaposto dei widget ancora da ricollegare -> widget da creare. */
+    val pendingWidgets: Map<Int, String> = emptyMap(),
     /** Nasconde il contenitore dello Spazio privato dall'elenco delle app. */
     val hidePrivateSpace: Boolean = false,
     /** Cartella scelta per il backup automatico (URI di documento); vuoto = disattivato. */
