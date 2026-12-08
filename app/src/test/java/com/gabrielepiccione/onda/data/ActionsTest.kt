@@ -83,4 +83,13 @@ class ActionsTest {
         assertTrue(Actions.isAutomatable(GestureAction.OPEN_SHORTCUT))
         assertEquals(ActionNeed.POLICY_ACCESS, Actions.need(GestureAction.SOUND_ON))
     }
+
+    @Test
+    fun `aprire una cartella - si sceglie la cartella e non gira nelle automazioni`() {
+        assertEquals(ActionArg.FOLDER, Actions.argOf(GestureAction.OPEN_FOLDER))
+        assertFalse(Actions.isAutomatable(GestureAction.OPEN_FOLDER))
+        assertFalse(Actions.isComplete(ActionChoice(GestureAction.OPEN_FOLDER)))
+        val c = ActionChoice(GestureAction.OPEN_FOLDER, "f1")
+        assertEquals(c, Actions.decode(Actions.encode(c)))
+    }
 }
