@@ -41,9 +41,9 @@ data class LookTheme(
     val customFontClock: String = "",
 ) {
     /** Applica il tema alle impostazioni, lasciando intatti i dati personali. */
-    fun applyTo(s: Settings): Settings = s.copy(
+    fun applyTo(s: Settings): Settings = IconPackMemory.switchPack(s, iconPack).copy(
         themeMode = themeMode, dynamicColor = dynamicColor, accent = accent, themeAccent = themeAccent, font = font,
-        iconPack = iconPack, iconShape = iconShape, iconStyle = iconStyle, themedIcons = themedIcons,
+        iconShape = iconShape, iconStyle = iconStyle, themedIcons = themedIcons,
         iconSize = iconSize, showIcons = showIcons, clockStyle = clockStyle, clockScale = clockScale,
         clockAlign = clockAlign, textColor = textColor, listAlign = listAlign, listFontWeight = listFontWeight,
         listLetterSpacing = listLetterSpacing, textShadow = textShadow, wallpaperDim = wallpaperDim,
