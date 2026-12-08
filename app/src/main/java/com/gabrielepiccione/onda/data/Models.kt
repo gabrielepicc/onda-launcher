@@ -545,6 +545,8 @@ data class Settings(
     val mutedNotifications: Set<String> = emptySet(),
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
+    /** Con i colori dinamici: usa quelli di sistema solo se vengono dallo sfondo, altrimenti li ricava dallo sfondo. */
+    val honestWallpaperColors: Boolean = true,
     val accent: Long = 0xFF7FE3D1,
     /** Secondo colore del tema (accento); 0 = quello dei colori dinamici di sistema, o ricavato dal primo. */
     val themeAccent: Long = 0,

@@ -58,6 +58,8 @@
     <string name="theme_dark">Dark</string>
     <string name="dynamic_color">Dynamic colors (Material You)</string>
     <string name="dynamic_color_sub">Uses colors from your wallpaper</string>
+    <string name="honest_colors">Colors true to the wallpaper</string>
+    <string name="honest_colors_sub">If the system color does not come from your wallpaper (some phones use a fixed color), Onda takes the colors from the wallpaper. Turn off to always use the system color.</string>
     <string name="accent_color">Accent color</string>
     <string name="font">Font</string>
     <string name="text_size">Text size</string>
