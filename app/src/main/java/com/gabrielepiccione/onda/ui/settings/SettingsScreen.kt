@@ -98,6 +98,7 @@ import com.gabrielepiccione.onda.ui.components.TonalIcon
 import com.gabrielepiccione.onda.data.UsageReminders
 import com.gabrielepiccione.onda.core.icons.IconPacks
 import com.gabrielepiccione.onda.data.Settings
+import com.gabrielepiccione.onda.data.IconPackMemory
 import com.gabrielepiccione.onda.data.WidgetManager
 
 data class SettingsStatus(
@@ -1013,11 +1014,11 @@ internal fun SettingsScreen(
             text = {
                 Column {
                     ChoiceRow(stringResource(R.string.system_default), settings.iconPack.isBlank()) {
-                        onEdit { it.copy(iconPack = "") }; iconPackDialog = false
+                        onEdit { IconPackMemory.switchPack(it, "") }; iconPackDialog = false
                     }
                     packs.forEach { p ->
                         ChoiceRow(p.label, settings.iconPack == p.packageName) {
-                            onEdit { it.copy(iconPack = p.packageName) }; iconPackDialog = false
+                            onEdit { IconPackMemory.switchPack(it, p.packageName) }; iconPackDialog = false
                         }
                     }
                     if (packs.isEmpty()) {

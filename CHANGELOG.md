@@ -4,6 +4,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Icone scelte a mano ricordate per icon pack**: cambiando pack le icone scelte con quello vecchio si mettono da parte e tornano quando si torna a quel pack (anche applicando un tema salvato). Le immagini scelte dalla galleria restano in ogni pack.
 - **Risposta rapida alle notifiche**: «Rispondi» nel popup apre un piccolo pannello in basso con solo quella notifica (chi scrive, gli ultimi messaggi) e la tastiera già aperta; si invia dal tasto o da «Invio» della tastiera e il pannello si chiude da solo. Prima si apriva il pannello a tutto schermo dell'app, che a volte puntava alla conversazione sbagliata. Tocco sul nome: apre la conversazione nell'app.
 - **Backup con i widget**: il backup ricorda quali widget c'erano (home, pile, cartelle, pannelli e popup delle app, luci di casa) e al ripristino Onda li ricrea al loro posto. Android chiede il consenso per collegarli: con «Consenti sempre» basta una volta. I widget di app non installate spariscono; la configurazione interna di ogni widget va rifatta. I vecchi backup si ripristinano come prima.
 - **Profilo di lavoro in pausa**: le sue app restano in elenco ma in grigio, con l'etichetta «Lavoro · in pausa»; toccandone una Android chiede di riattivare il profilo. L'elenco si aggiorna subito alla pausa e alla ripresa.

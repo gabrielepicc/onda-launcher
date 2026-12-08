@@ -82,7 +82,7 @@ Stato: ⬜ manca · 🟡 c'è ma diverso o parziale · ✅ fatto (si sposta qui 
 
 | # | Comportamento di Niagara | Onda oggi | Priorità |
 |---|---|---|---|
-| 8.1 | **Ripristino automatico per pack**: le icone scelte a mano sono ricordate **per ogni icon pack**; tornando a un pack usato prima, ritornano le scelte fatte allora. | ⬜ le scelte sono globali | P2 |
+| 8.1 | **Ripristino automatico per pack**: le icone scelte a mano sono ricordate **per ogni icon pack**; tornando a un pack usato prima, ritornano le scelte fatte allora. | ✅ scelte archiviate per pack e riprese tornando al pack (anche applicando un tema); le immagini scelte a mano valgono in ogni pack | P2 |
 | 8.2 | **Suggerimenti da più categorie** nel cambio icona (es. un gioco di carte: suggerisce sia le carte sia il controller). | 🟡 c'è il classificatore a una categoria | P3 |
 | 8.3 | **Famiglia di stili di icone**: oltre a quelli che Onda ha, una variante **scura** (per sfondi scuri) e una **"vivace"** con forme giocose; lo stile a puntini che prende i colori del tema. | 🟡 | P3 |
 | 8.4 | **Palette dallo sfondo "onesta"**: il colore Material You di sistema si usa solo se è tra i colori dominanti dello sfondo, altrimenti si genera la palette dallo sfondo (evita il blu fisso di alcuni Samsung). | ⬜ | P2 |
