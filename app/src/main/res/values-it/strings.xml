@@ -58,6 +58,8 @@
     <string name="theme_dark">Scuro</string>
     <string name="dynamic_color">Colori dinamici (Material You)</string>
     <string name="dynamic_color_sub">Prende i colori dallo sfondo</string>
+    <string name="honest_colors">Colori fedeli allo sfondo</string>
+    <string name="honest_colors_sub">Se il colore di sistema non viene dal tuo sfondo (alcuni telefoni usano un colore fisso), Onda prende i colori dallo sfondo. Spegni per usare sempre quello di sistema.</string>
     <string name="accent_color">Colore d\'accento</string>
     <string name="font">Carattere</string>
     <string name="text_size">Dimensione testo</string>

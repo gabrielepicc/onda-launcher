@@ -161,14 +161,17 @@ fun OndaTheme(
     val system = if (settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else null
-    // Sotto Android 12 i colori dinamici si ricavano dallo sfondo
-    val wallpaper = if (settings.dynamicColor && system == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) rememberWallpaperAccent() else null
+    // Colori dominanti dello sfondo: sotto Android 12 sono la fonte dei colori dinamici, dopo servono a controllare
+    // che quelli di sistema vengano davvero dallo sfondo (alcuni telefoni propongono un colore fisso)
+    val wallpaperColors = if (settings.dynamicColor && (system == null || settings.honestWallpaperColors)) rememberWallpaperColors() else emptyList()
+    val fromWallpaper = ThemePalette.seedFromWallpaper(wallpaperColors)?.let { vivid(Color(it)).toArgb() }
+    val honest = system == null || !settings.honestWallpaperColors || ThemePalette.isHonest(system.primary.toArgb(), wallpaperColors)
     val (primarySeed, accentSeed) = ThemePalette.resolveSeeds(
         staticAccent = settings.accent,
         dynamic = settings.dynamicColor,
         chosenAccent = settings.themeAccent,
-        systemPrimary = system?.primary?.toArgb() ?: wallpaper?.toArgb(),
-        systemAccent = system?.tertiary?.toArgb(),
+        systemPrimary = (if (honest) system?.primary?.toArgb() else null) ?: fromWallpaper,
+        systemAccent = if (honest) system?.tertiary?.toArgb() else null,
     )
     val scheme = remember(primarySeed, accentSeed, dark) { schemeFrom(ThemePalette.roles(primarySeed, accentSeed, dark), dark) }
     val family = fontFamilyOf(settings.font)
@@ -242,25 +245,27 @@ internal fun schemeFrom(r: PaletteRoles, dark: Boolean): ColorScheme {
     }
 }
 
-/** Colore principale dello sfondo (Android 8.1+), aggiornato quando lo sfondo cambia. */
-@androidx.annotation.RequiresApi(Build.VERSION_CODES.O_MR1)
+/** Colori dominanti dello sfondo (fino a tre, dal più importante; vuoto prima di Android 8.1), aggiornati quando lo sfondo cambia. */
 @Composable
-fun rememberWallpaperAccent(): Color? {
+fun rememberWallpaperColors(): List<Int> {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return emptyList()
     val context = LocalContext.current
     val wm = remember { android.app.WallpaperManager.getInstance(context) }
-    var color by remember {
+    fun listOf(c: android.app.WallpaperColors?): List<Int> =
+        if (c == null) emptyList() else listOfNotNull(c.primaryColor, c.secondaryColor, c.tertiaryColor).map { it.toArgb() }
+    var colors by remember {
         androidx.compose.runtime.mutableStateOf(
-            runCatching { wm.getWallpaperColors(android.app.WallpaperManager.FLAG_SYSTEM)?.primaryColor?.toArgb() }.getOrNull()
+            runCatching { listOf(wm.getWallpaperColors(android.app.WallpaperManager.FLAG_SYSTEM)) }.getOrDefault(emptyList())
         )
     }
     androidx.compose.runtime.DisposableEffect(wm) {
-        val listener = android.app.WallpaperManager.OnColorsChangedListener { colors, which ->
-            if (which and android.app.WallpaperManager.FLAG_SYSTEM != 0) color = colors?.primaryColor?.toArgb()
+        val listener = android.app.WallpaperManager.OnColorsChangedListener { c, which ->
+            if (which and android.app.WallpaperManager.FLAG_SYSTEM != 0) colors = listOf(c)
         }
         runCatching { wm.addOnColorsChangedListener(listener, android.os.Handler(android.os.Looper.getMainLooper())) }
         onDispose { runCatching { wm.removeOnColorsChangedListener(listener) } }
     }
-    return color?.let { vivid(Color(it)) }
+    return colors
 }
 
 /**
