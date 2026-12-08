@@ -423,7 +423,7 @@ private const val COMPACT_LINES = 4
 private const val COMPACT_MESSAGES = 3
 
 @Composable
-private fun Avatar(item: NotificationItem, size: Dp = 48.dp, compact: Boolean = false) {
+internal fun Avatar(item: NotificationItem, size: Dp = 48.dp, compact: Boolean = false) {
     val colors = LocalOndaColors.current
     val icon = item.largeIcon
     Box(
