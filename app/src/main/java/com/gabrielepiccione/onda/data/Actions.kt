@@ -102,14 +102,19 @@ object Actions {
         return arg.substring(0, i) to arg.substring(i + 1)
     }
 
-    /** Azioni per la ricerca: le voci senza argomento il cui nome contiene [query] (senza maiuscole né accenti). */
+    /**
+     * Azioni per la ricerca: le voci senza argomento in cui una parola del nome inizia con [query] (senza maiuscole
+     * né accenti). Solo l'inizio delle parole: «che» non deve trovare «schermo» né «notifiche».
+     */
     fun matching(query: String, labelOf: (GestureAction) -> String): List<GestureAction> {
         val q = fold(query)
         if (q.length < 2) return emptyList()
         return catalog.flatMap { it.second }
             .filter { argOf(it) == ActionArg.NONE }
-            .filter { fold(labelOf(it)).contains(q) }
+            .filter { a -> fold(labelOf(a)).let { label -> label.startsWith(q) || label.split(WORD_BREAK).any { it.startsWith(q) } } }
     }
+
+    private val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")
 
     private fun fold(text: String): String =
         java.text.Normalizer.normalize(text.lowercase(), java.text.Normalizer.Form.NFD)

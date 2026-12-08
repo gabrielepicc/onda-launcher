@@ -72,6 +72,12 @@ class ActionsTest {
         assertEquals(listOf(GestureAction.SILENT), Actions.matching("silenziós", label))
         assertTrue(Actions.matching("t", label).isEmpty())
         assertFalse(GestureAction.OPEN_APP in Actions.matching("apri", label))
+        // Solo l'inizio delle parole
+        val it = mapOf(GestureAction.LOCK_SCREEN to "Blocca lo schermo", GestureAction.NOTIFICATIONS to "Tendina notifiche")
+        val itLabel = { a: GestureAction -> it[a] ?: a.name }
+        assertTrue(Actions.matching("che", itLabel).isEmpty())
+        assertEquals(listOf(GestureAction.LOCK_SCREEN), Actions.matching("scher", itLabel))
+        assertEquals(listOf(GestureAction.NOTIFICATIONS), Actions.matching("notif", itLabel))
     }
 
     @Test

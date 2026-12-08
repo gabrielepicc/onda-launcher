@@ -4,6 +4,7 @@ Tutte le modifiche rilevanti di Onda. Formato basato su [Keep a Changelog](https
 
 
 ## [Non rilasciato]
+- **Ricerca più ordinata**: app sempre in cima; azioni, contatti, impostazioni e web con le stesse misure delle righe delle app (icona in un cerchio della stessa grandezza, testo allineato e della stessa taglia). Le azioni si trovano solo dall'inizio di una parola: «che» non propone più «Blocca lo schermo» o «Tendina notifiche».
 - **Correzione: ritorno da un'app in orizzontale**: la home restava a volte girata, con lo sfondo disegnato solo a metà. Ora sul telefono la home resta sempre verticale (come i launcher di sistema); chi vuole la rotazione la accende in Impostazioni → Home → «Ruota la home». Sui tablet ruota sempre.
 - **Riepilogo programmato, eccezioni**: chiamate, sveglie, promemoria e navigazione non si trattengono mai; nuova opzione «Le conversazioni arrivano subito» (attiva) per i messaggi delle chat; nelle impostazioni si vede l'ora della prossima consegna.
 - **Riepilogo programmato delle notifiche**: scegli le app meno urgenti; le loro notifiche escono dalla tendina e arrivano tutte insieme in un'unica notifica 2 o 3 volte al giorno (9 e 18, oppure 8, 13 e 19). Toccandola si apre l'elenco per app: tocco su una notifica per aprirla, «Svuota» per ripartire. Tutto resta sul telefono. Android suona prima che Onda possa trattenerle: per il silenzio completo rendi silenziose quelle app nelle impostazioni di sistema (Onda trattiene anche le silenziose).

@@ -44,6 +44,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -202,25 +204,6 @@ internal fun SearchPanel(
                     )
                 }
             }
-            if (actionHits.isNotEmpty()) {
-                item(key = "actions_label") { SectionLabel(stringResource(R.string.search_actions_title)) }
-                items(actionHits, key = { "act_" + it.name }) { action ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .clip(RoundedCornerShape(28.dp))
-                            .clickable { onAction(action) }
-                            .padding(horizontal = 18.dp, vertical = 10.dp)
-                            .animateItem(),
-                    ) {
-                        TonalIcon(actionIcon(action))
-                        Spacer(Modifier.width(16.dp))
-                        Text(actionLabels.getValue(action), color = colors.onWallpaper, style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-            }
             results.calc?.let { value ->
                 item(key = "calc") {
                     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
@@ -249,12 +232,18 @@ internal fun SearchPanel(
                     onLongClick = { onAppLongClick(app) },
                 )
             }
+            if (actionHits.isNotEmpty()) {
+                item(key = "actions_label") { SectionLabel(stringResource(R.string.search_actions_title)) }
+                items(actionHits, key = { "act_" + it.name }) { action ->
+                    SimpleRow(icon = { ResultIcon(actionIcon(action)) }, label = actionLabels.getValue(action), modifier = Modifier.animateItem()) { onAction(action) }
+                }
+            }
             if (ondaHits.isNotEmpty()) {
                 item { SectionLabel(stringResource(R.string.app_name)) }
                 items(ondaHits.size) { i ->
                     val e = ondaHits[i]
                     SimpleRow(
-                        icon = { Icon(Icons.Filled.Settings, null, tint = colors.accent) },
+                        icon = { ResultIcon(Icons.Filled.Settings) },
                         label = stringResource(e.titleRes) + " · " + stringResource(e.page.titleRes),
                     ) { onOndaSetting(e) }
                 }
@@ -263,7 +252,7 @@ internal fun SearchPanel(
                 item { SectionLabel(stringResource(R.string.settings)) }
                 items(results.settingsHits.size) { i ->
                     val sc = results.settingsHits[i]
-                    SimpleRow(icon = { Icon(Icons.Filled.Settings, null, tint = colors.accent) }, label = stringResource(sc.labelRes)) { onSettingsShortcut(sc) }
+                    SimpleRow(icon = { ResultIcon(Icons.Filled.Settings) }, label = stringResource(sc.labelRes)) { onSettingsShortcut(sc) }
                 }
             }
             if (results.query.isBlank()) {
@@ -284,13 +273,13 @@ internal fun SearchPanel(
                 item {
                     val name = stringResource(R.string.media_default_name, stringResource(spotifyTypeLabel(link.type)))
                     SimpleRow(
-                        icon = { Icon(Icons.Filled.Add, null, tint = colors.accent) },
+                        icon = { ResultIcon(Icons.Filled.Add) },
                         label = stringResource(R.string.media_add, name),
                     ) { onAddMedia(link, name) }
                 }
             } else if (MediaShortcuts.isShortLink(results.query)) {
                 item {
-                    SimpleRow(icon = { Icon(Icons.Filled.MusicNote, null, tint = colors.onWallpaperMuted) }, label = stringResource(R.string.media_short_link), muted = true) {}
+                    SimpleRow(icon = { ResultIcon(Icons.Filled.MusicNote) }, label = stringResource(R.string.media_short_link), muted = true) {}
                 }
             }
             // Musica: "p testo" fa partire il brano, "sp testo" apre la ricerca di Spotify
@@ -298,10 +287,10 @@ internal fun SearchPanel(
                 item { SectionLabel(stringResource(R.string.music)) }
                 item {
                     if (musicAppLabel == null) {
-                        SimpleRow(icon = { Icon(Icons.Filled.MusicNote, null, tint = colors.onWallpaperMuted) }, label = stringResource(R.string.music_no_app), muted = true) {}
+                        SimpleRow(icon = { ResultIcon(Icons.Filled.MusicNote) }, label = stringResource(R.string.music_no_app), muted = true) {}
                     } else {
                         SimpleRow(
-                            icon = { Icon(Icons.Filled.PlayArrow, null, tint = colors.accent) },
+                            icon = { ResultIcon(Icons.Filled.PlayArrow) },
                             label = stringResource(R.string.music_play_on, results.term.ifBlank { "…" }, musicAppLabel),
                         ) { if (results.term.isNotBlank()) onPlay(results.term) }
                     }
@@ -311,7 +300,7 @@ internal fun SearchPanel(
                 item { SectionLabel(stringResource(R.string.music)) }
                 item {
                     SimpleRow(
-                        icon = { Icon(Icons.Filled.MusicNote, null, tint = if (spotifyInstalled) colors.accent else colors.onWallpaperMuted) },
+                        icon = { ResultIcon(Icons.Filled.MusicNote) },
                         label = if (spotifyInstalled) stringResource(R.string.music_spotify_search, results.term.ifBlank { "…" }) else stringResource(R.string.music_no_spotify),
                         muted = !spotifyInstalled,
                     ) { if (spotifyInstalled && results.term.isNotBlank()) onSpotifySearch(results.term) }
@@ -323,17 +312,17 @@ internal fun SearchPanel(
                 if (results.contacts.isNotEmpty()) {
                     item { SectionLabel(stringResource(R.string.contacts)) }
                     items(results.contacts, key = { "c_${it.id}" }) { c ->
-                        SimpleRow(icon = { Icon(Icons.Filled.Person, null, tint = colors.accent) }, label = c.name) { onContact(c) }
+                        SimpleRow(icon = { ResultIcon(Icons.Filled.Person) }, label = c.name) { onContact(c) }
                     }
                 } else if (!contactsPermission) {
                     item {
-                        SimpleRow(icon = { Icon(Icons.Filled.Person, null, tint = colors.onWallpaperMuted) }, label = stringResource(R.string.search_contacts_too), muted = true, onClick = onRequestContacts)
+                        SimpleRow(icon = { ResultIcon(Icons.Filled.Person) }, label = stringResource(R.string.search_contacts_too), muted = true, onClick = onRequestContacts)
                     }
                 }
                 if (results.mode == com.gabrielepiccione.onda.SearchMode.ALL) {
                     item { SectionLabel(stringResource(R.string.web)) }
                     item {
-                        SimpleRow(icon = { Icon(Icons.Filled.Search, null, tint = colors.accent) }, label = stringResource(R.string.web_search_for, results.query)) {
+                        SimpleRow(icon = { ResultIcon(Icons.Filled.Search) }, label = stringResource(R.string.web_search_for, results.query)) {
                             onWebSearch(results.query)
                         }
                     }
@@ -354,22 +343,36 @@ private fun SectionLabel(text: String) {
 }
 
 @Composable
-private fun SimpleRow(icon: @Composable () -> Unit, label: String, muted: Boolean = false, onClick: () -> Unit) {
+private fun SimpleRow(icon: @Composable () -> Unit, label: String, muted: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = LocalOndaColors.current
+    // Stesse misure delle righe delle app (AppListRow): icona da 36 dp, 16 dp di spazio, stesso testo e stessi angoli
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(LocalOndaTokens.current.shapes.medium)
+            .heightIn(min = 52.dp)
+            .clip(RoundedCornerShape(28.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { icon() }
-        Spacer(Modifier.width(14.dp))
-        Text(label, color = if (muted) colors.onWallpaperMuted else colors.onWallpaper, style = MaterialTheme.typography.bodyLarge)
+        Box(Modifier.size(RESULT_ICON), contentAlignment = Alignment.Center) { icon() }
+        Spacer(Modifier.width(16.dp))
+        Text(
+            label,
+            color = if (muted) colors.onWallpaperMuted else colors.onWallpaper,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
+
+/** Icona di un risultato che non è un'app: cerchio tonale grande quanto l'icona di un'app. */
+@Composable
+private fun ResultIcon(icon: ImageVector) = TonalIcon(icon, size = RESULT_ICON)
+
+/** Lato delle icone dei risultati, uguale a quello delle icone delle app nell'elenco. */
+private val RESULT_ICON = 36.dp
 
 /** Velatura sopra lo sfondo durante la ricerca (si somma a quella generale della home). */
 /** Velo sotto la ricerca: abbastanza da tenere il testo leggibile (≥ 4,5:1) anche su sfondi chiari e molto dettagliati. */
