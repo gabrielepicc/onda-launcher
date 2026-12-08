@@ -58,6 +58,8 @@ internal fun CalendarSettings(
     loadDiagnostics: suspend () -> CalendarDiagnostics,
     onOpenSystemSettings: () -> Unit,
     onRequestPermission: () -> Unit,
+    contactsPermission: Boolean = true,
+    onContactsPermission: () -> Unit = {},
 ) {
     val colors = LocalOndaColors.current
     var info by remember { mutableStateOf<CalendarDiagnostics?>(null) }
@@ -78,6 +80,11 @@ internal fun CalendarSettings(
             settings.allDayMode,
             descriptions = AllDayMode.entries.associateWith { stringResource(allDayDescription(it)) },
         ) { v -> onEdit { it.copy(allDayMode = v) } }
+
+        SwitchRow(stringResource(R.string.cal_birthdays), stringResource(R.string.cal_birthdays_sub), settings.contactBirthdays) { v ->
+            onEdit { it.copy(contactBirthdays = v) }
+            if (v && !contactsPermission) onContactsPermission()
+        }
 
         val data = info
         Text(stringResource(R.string.cal_shown_title), color = colors.accent, style = MaterialTheme.typography.titleSmall)

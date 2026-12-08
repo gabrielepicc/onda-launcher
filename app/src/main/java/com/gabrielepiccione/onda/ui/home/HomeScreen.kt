@@ -287,7 +287,9 @@ fun HomeScreen(vm: LauncherViewModel, callbacks: HomeCallbacks, status: HomeStat
     val headphones by vm.audio.headphonesConnected.collectAsStateWithLifecycle()
     val settings = state.settings
     // Le scelte sul calendario (giorni, calendari spenti) si vedono subito, senza aspettare il prossimo rientro
-    LaunchedEffect(settings.nextEventDays, settings.calendarsExcluded, settings.agendaDays, settings.allDayMode, status.calendarPermission) { vm.refreshCalendar() }
+    LaunchedEffect(settings.nextEventDays, settings.calendarsExcluded, settings.agendaDays, settings.allDayMode, status.calendarPermission, settings.contactBirthdays, status.contactsPermission) {
+        vm.refreshCalendar()
+    }
     // A ricerca vuota, come su Niagara: le app installate di recente (o, senza date, le più usate)
     val searchPick = remember(state.allApps, state.suggestions, settings.searchSuggestions, settings.protectedApps) {
         val protectedPackages = settings.protectedApps.map { UsageReminders.packageOf(it) }.toSet()
