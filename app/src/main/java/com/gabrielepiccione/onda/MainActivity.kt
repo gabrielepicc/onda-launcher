@@ -27,6 +27,8 @@ import com.gabrielepiccione.onda.ui.components.LocalWidgetSizes
 import com.gabrielepiccione.onda.data.MusicBackdropMode
 import androidx.core.content.ContextCompat
 import android.content.pm.PackageManager
+import android.content.pm.ActivityInfo
+import com.gabrielepiccione.onda.data.HomeRotation
 import android.content.ComponentName
 import com.gabrielepiccione.onda.data.BluetoothWatcher
 import com.gabrielepiccione.onda.data.HomePresence
@@ -491,6 +493,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         pendingWidgetId = savedInstanceState?.getInt(KEY_PENDING, -1) ?: -1
+        // Prima di disegnare: sul telefono la home resta verticale anche se l'app di prima era orizzontale
+        applyHomeRotation(vm.settingsRepo.current.allowHomeRotation)
         // Aperta dalla notifica del riepilogo programmato con il launcher chiuso
         if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_DIGEST, false)) vm.requestDigest()
 
@@ -514,6 +518,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
               ) {
                 val dark = LocalOndaColors.current.dark
                 val hideBar = state.settings.hideStatusBar
+                val allowRotation = state.settings.allowHomeRotation
+                SideEffect { applyHomeRotation(allowRotation) }
                 SideEffect {
                     WindowCompat.getInsetsController(window, window.decorView).apply {
                         isAppearanceLightStatusBars = !dark
@@ -609,6 +615,16 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
             usageAccess = UsageReminderEngine.hasUsageAccess(this),
             postNotifications = UsageReminderEngine.canNotify(this),
         )
+    }
+
+    /** Verticale sui telefoni (orientamento naturale, senza sensore), libera su tablet o se l'utente la vuole. */
+    private fun applyHomeRotation(allowOnPhone: Boolean) {
+        val wanted = if (HomeRotation.rotates(allowOnPhone, resources.configuration.smallestScreenWidthDp)) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_NOSENSOR
+        }
+        if (requestedOrientation != wanted) requestedOrientation = wanted
     }
 
     override fun onNewIntent(intent: Intent) {

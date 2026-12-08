@@ -84,6 +84,8 @@
     <string name="hide_alphabet_sub">Resta attivo e visibile accanto all\'elenco delle app</string>
     <string name="hide_fav_names">Nascondi nomi dei preferiti</string>
     <string name="hide_fav_names_sub">Solo icone, cartelle comprese, per mettere in risalto lo sfondo</string>
+    <string name="home_rotation">Ruota la home</string>
+    <string name="home_rotation_sub">Spento: sul telefono la home resta verticale, anche tornando da un\'app in orizzontale. Sui tablet ruota sempre.</string>
     <string name="hide_status_bar">Nascondi barra di stato</string>
     <string name="section_gestures">Gesti e feedback</string>
     <string name="swipe_down">Scorri verso il basso</string>
