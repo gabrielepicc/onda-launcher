@@ -43,6 +43,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.setContent
@@ -295,6 +296,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
      * (MAIN dopo uno stop) o un vero tasto Home (MAIN senza stop). Con «indietro» non arriva nessun MAIN.
      */
     private var stoppedSinceResume = false
+
+    /** Ultimo resume e ultima pausa (elapsedRealtime), per distinguere un vero secondo tocco su Home da un ritorno. */
+    private var resumedAt = 0L
+    private var pausedAt = 0L
+    private var isResumedNow = false
 
     private var entryJob: kotlinx.coroutines.Job? = null
     private var frameLoop: android.view.Choreographer.FrameCallback? = null
@@ -560,9 +566,17 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
         runAutoBackupIfDue()
     }
 
+    override fun onPause() {
+        super.onPause()
+        isResumedNow = false
+        pausedAt = SystemClock.elapsedRealtime()
+    }
+
     override fun onResume() {
         super.onResume()
         stoppedSinceResume = false
+        resumedAt = SystemClock.elapsedRealtime()
+        isResumedNow = true
         uiClock.refresh()
         vm.traceMark(TraceMark.RESUME, now())
         refreshStatus()
@@ -598,7 +612,9 @@ class MainActivity : androidx.fragment.app.FragmentActivity(), HomeCallbacks {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // Tasto Home con il launcher già aperto (nessuno stop dall'ultimo resume): comportamento di sempre
-        if (ReturnPolicy.isHomePress(intent.action, stoppedSinceResume)) vm.onHomePressed()
+        if (ReturnPolicy.isHomePress(intent.action, stoppedSinceResume)) {
+            vm.onHomePressed(ReturnPolicy.isSettledHomePress(isResumedNow, resumedAt, pausedAt, SystemClock.elapsedRealtime()))
+        }
         // Ritorno da un'app: tutto si chiude subito e la home entra animata, già dal primo fotogramma
         if (ReturnPolicy.isReturnFromApp(intent.action, stoppedSinceResume)) {
             vm.onReturnedFromApp()

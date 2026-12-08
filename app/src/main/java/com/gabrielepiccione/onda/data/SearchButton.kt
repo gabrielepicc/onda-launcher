@@ -6,6 +6,9 @@ package com.gabrielepiccione.onda.data
 object SearchButton {
     const val DEFAULT_ICON = "search"
 
+    /** Quanto si può alzare il pulsante rispetto alla posizione di base (dp). */
+    const val MAX_LIFT_DP = 320
+
     /** Icone disponibili, nell'ordine in cui compaiono nel selettore. */
     val ICONS = listOf(
         "search", "apps", "notifications", "lock", "settings", "star",

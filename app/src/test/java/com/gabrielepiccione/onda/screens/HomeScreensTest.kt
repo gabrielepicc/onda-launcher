@@ -19,7 +19,9 @@ import com.gabrielepiccione.onda.data.Settings
 import com.gabrielepiccione.onda.data.WidgetManager
 import com.gabrielepiccione.onda.ui.components.AppListRow
 import com.gabrielepiccione.onda.ui.components.FavoriteRow
+import com.gabrielepiccione.onda.data.Folder
 import com.gabrielepiccione.onda.ui.sheets.AppQuickPopup
+import com.gabrielepiccione.onda.ui.sheets.FolderPopupContent
 import com.gabrielepiccione.onda.ui.sheets.QuickReplyContent
 import org.junit.Rule
 import org.junit.Test
@@ -88,6 +90,18 @@ class HomeScreensTest(private val variant: ScreenshotKit.Variant) {
                 onOpen = {},
                 onDismiss = {},
                 autoFocus = false,
+            )
+        }
+    }
+
+    @Test
+    fun cartellaDalPulsante() = ScreenshotKit.shoot(rule, "cartella_popup", variant) {
+        Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.BottomEnd) {
+            FolderPopupContent(
+                folder = Folder("f1", "Lavoro"),
+                apps = favorites.take(6),
+                themedIcons = false,
+                onApp = {},
             )
         }
     }

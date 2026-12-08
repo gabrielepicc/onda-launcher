@@ -29,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Lock
@@ -125,6 +126,8 @@ fun ActionPickerDialog(
     defaultRestore: Boolean = true,
     /** Widget della home (id → nome), per «Mostra widget» e «Nascondi widget». */
     homeWidgets: List<Pair<Int, String>> = emptyList(),
+    /** Cartelle (id → nome), per «Apri una cartella»; vuoto = la voce non compare. */
+    folders: List<Pair<String, String>> = emptyList(),
 ) {
     var placement by remember { mutableStateOf(WidgetPlacement.BELOW_CLOCK) }
     var step by remember { mutableStateOf(startAt) }
@@ -154,6 +157,7 @@ fun ActionPickerDialog(
                         }
                         Actions.catalog.forEach { (group, all) ->
                             val list = all.filter { if (automatable) Actions.isAutomatable(it) else !Actions.isAutomationOnly(it) }
+                                .filter { it != GestureAction.OPEN_FOLDER || folders.isNotEmpty() }
                             item(key = "g_" + group.name) {
                                 Text(
                                     stringResource(group.labelRes),
@@ -186,6 +190,13 @@ fun ActionPickerDialog(
                                         step = ActionArg.LAUNCHER
                                     }
                                 }
+                            }
+                        }
+                    }
+                    kind == ActionArg.FOLDER -> {
+                        items(folders, key = { "f_" + it.first }) { (id, name) ->
+                            PickRow(name, current.action == GestureAction.OPEN_FOLDER && current.arg == id, content = { TonalIcon(size = 36.dp, icon = Icons.Filled.Folder) }) {
+                                finish(ActionChoice(GestureAction.OPEN_FOLDER, id))
                             }
                         }
                     }
@@ -344,6 +355,7 @@ fun actionIcon(action: GestureAction): ImageVector = when (action) {
     GestureAction.SCREENSHOT -> Icons.Filled.PhotoCamera
     GestureAction.RECENTS -> Icons.Filled.History
     GestureAction.OPEN_SHORTCUT -> Icons.Filled.Star
+    GestureAction.OPEN_FOLDER -> Icons.Filled.Folder
     GestureAction.NONE -> Icons.Filled.Close
 }
 

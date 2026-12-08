@@ -143,6 +143,8 @@ enum class GestureAction(@StringRes val labelRes: Int) {
     WIDGET_HIDE(R.string.gesture_widget_hide),
     /** Toglie subito le notifiche di un'app finché vale la condizione (es. videocamere a casa). */
     HIDE_APP_NOTIFICATIONS(R.string.gesture_hide_app_notifications),
+    /** Apre una cartella come popup sopra la home (argomento: id della cartella). */
+    OPEN_FOLDER(R.string.gesture_open_folder),
 }
 
 /** Animazione con cui si aprono le app dal launcher. */
@@ -445,6 +447,8 @@ data class Settings(
     val searchButtonColor: Long = 0,
     /** Icona del pulsante (vedi [SearchButton.ICONS]). */
     val searchButtonIcon: String = SearchButton.DEFAULT_ICON,
+    /** Quanto il pulsante sta più in alto della posizione di base (dp), per il pollice. */
+    val searchButtonLiftDp: Int = 0,
     /** Azioni del pulsante: tocco, pressione lunga e scorrimento verso l'alto; con "Apri un'app" l'app sta nel campo accanto. */
     val searchButtonTap: GestureAction = GestureAction.SEARCH,
     val searchButtonTapApp: String = "",

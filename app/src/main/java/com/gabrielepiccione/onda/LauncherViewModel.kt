@@ -478,9 +478,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun addReturnTime(ms: Long) { _returnTimes.value = ReturnPolicy.addTime(_returnTimes.value, ms) }
 
     // --- Tasto Home premuto: chiude pannelli e torna in cima ---
-    private val _homePressed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    val homePressed: SharedFlow<Unit> = _homePressed
-    fun onHomePressed() { _homePressed.tryEmit(Unit) }
+    /** Pressioni del tasto Home con il launcher aperto; true se la home era già ferma (vedi ReturnPolicy.isSettledHomePress). */
+    private val _homePressed = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
+    val homePressed: SharedFlow<Boolean> = _homePressed
+    fun onHomePressed(settled: Boolean) { _homePressed.tryEmit(settled) }
 
     private val _pauseRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
     /** Pacchetti aperti fuori dal launcher per cui mostrare la pausa di Usage Breaker. */
